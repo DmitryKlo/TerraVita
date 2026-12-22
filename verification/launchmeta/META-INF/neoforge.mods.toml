@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Unspecified"
+[[mods]]
+modId="tvtrial"
+version="1.0.0"
+displayName="TerraVita local world setup"
+[[dependencies.tvtrial]]
+modId="terravita"
+type="required"
+versionRange="[0.2.2,)"
+ordering="AFTER"
+side="CLIENT"

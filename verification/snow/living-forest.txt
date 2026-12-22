@@ -1,0 +1,25 @@
+TerraVita 2.0.2 • Living Forest • ×256
+Saved game tick 159318 • saved cycle 1617408 • period 2304000
+TV_SYNC phase=LATE_AUTUMN day=68 cycle=1620480 forest=da7135 palette=1 phases=1 weather=RAIN raining=false
+TV_SYNC checks=1 latest=0 oneBehind=1 maxAge=1 unmatched=0
+TV_TRIAL creative=true tab=69 registered=20 hidden=0 missing_models=0
+TV_SNOW volume=LATE_AUTUMN chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=175
+TV_TRIAL tick=100 online=1 bees=6 otherMobs=0 seed=875415
+TV_SYNC checks=100 latest=65 oneBehind=33 maxAge=2 unmatched=0
+TV_SYNC phase=EARLY_WINTER day=73 cycle=1728000 forest=da9065 palette=2 phases=2 weather=SNOW raining=true
+TV_SYNC checks=421 latest=290 oneBehind=129 maxAge=2 unmatched=0
+TV_SNOW volume=EARLY_WINTER chunks=49 ordinary=4153 hidden=0 coast=68 mountain=0 iceberg=175
+TV_SYNC checks=600 latest=401 oneBehind=197 maxAge=2 unmatched=0
+TV_SYNC phase=MID_WINTER day=81 cycle=1920000 forest=daa282 palette=3 phases=3 weather=SNOW raining=true
+TV_SYNC checks=1171 latest=821 oneBehind=348 maxAge=2 unmatched=0
+TV_SYNC checks=1200 latest=845 oneBehind=353 maxAge=2 unmatched=0
+TV_SNOW volume=MID_WINTER chunks=49 ordinary=3640 hidden=0 coast=44 mountain=0 iceberg=175
+TV_SYNC checks=1800 latest=1376 oneBehind=422 maxAge=2 unmatched=0
+TV_SYNC phase=LATE_WINTER day=89 cycle=2112000 forest=a49763 palette=4 phases=4 weather=SNOW raining=false
+TV_SYNC checks=1921 latest=1492 oneBehind=427 maxAge=2 unmatched=0
+TV_SNOW volume=LATE_WINTER chunks=49 ordinary=3581 hidden=0 coast=40 mountain=0 iceberg=175
+TV_SYNC checks=2400 latest=1919 oneBehind=479 maxAge=2 unmatched=0
+TV_SYNC phase=EARLY_SPRING day=1 cycle=0 forest=759e54 palette=5 phases=5 weather=RAIN raining=true
+TV_SYNC checks=2671 latest=2168 oneBehind=501 maxAge=2 unmatched=0
+TV_SNOW volume=EARLY_SPRING chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=175
+TV_SYNC checks=3000 latest=2457 oneBehind=541 maxAge=2 unmatched=0

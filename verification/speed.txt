@@ -1,0 +1,69 @@
+[fastbase]
+[TerraVita] enabled=true beesOnly=false
+chunks=121 peak=121 visits=0 flowSamples=0 speed=1 beesOnly=false blocked=0 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=ANY released=0 steps=0 settled=0 sprouted=0 lost=0 tick_us p50=48 p95=114
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=303] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=303]
+ECO_PASS checks=105 nml=false
+chunks=121 peak=121 visits=0 flowSamples=0 speed=1 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=ANY released=20 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=48 p95=114
+×256 HUD=true  +0.00 сут.  всходы 8  рост 6 (деревья 6)  гибель 7  sedge гибель @ 2, 250, -9
+×256 HUD=false  +0.00 сут.  всходы 8  рост 6 (деревья 6)  гибель 7  sedge гибель @ 2, 250, -9
+×256 HUD=false  +0.00 сут.  всходы 8  рост 6 (деревья 6)  гибель 7  sedge гибель @ 2, 250, -9
+×256 HUD=true  +0.01 сут.  всходы 8  рост 6 (деревья 6)  гибель 7  sedge гибель @ 2, 250, -9
+[TerraVita] ×256 HUD=true  +1.07 сут.  всходы 11  рост 7 (деревья 6)  гибель 7  sedge рост @ 0, 250, -10
+[TerraVita] ×256 HUD=true  +2.13 сут.  всходы 14  рост 9 (деревья 6)  гибель 7  sedge всход @ 4, 250, -15
+[TerraVita] ×256 HUD=true  +3.20 сут.  всходы 24  рост 16 (деревья 8)  гибель 7  sedge всход @ 77, 63, 6
+[TerraVita] ×256 HUD=true  +12.80 сут.  всходы 245  рост 330 (деревья 9)  гибель 37  sedge всход @ -17, 69, 17
+[TerraVita] ×256 HUD=true  +25.60 сут.  всходы 702  рост 1077 (деревья 10)  гибель 315  sedge гибель @ 70, 62, 16
+Sprint completed with 1004 ticks per second, or 1.00 ms per tick
+×32 HUD=true  +38.22 сут.  всходы 1267  рост 1956 (деревья 10)  гибель 947  sedge всход @ 3, 65, 33
+×32 HUD=true  +38.22 сут.  всходы 1267  рост 1956 (деревья 10)  гибель 947  sedge всход @ 3, 65, 33
+×1 HUD=true  +38.22 сут.  всходы 1267  рост 1956 (деревья 10)  гибель 947  sedge всход @ 3, 65, 33
+chunks=121 peak=121 visits=59868 flowSamples=6267 speed=1 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=ANY released=2873 steps=19 settled=338 sprouted=1172 lost=1040 tick_us p50=955 p95=1296
+
+[fastfull]
+[TerraVita] enabled=true beesOnly=true
+chunks=121 peak=121 visits=1 flowSamples=0 speed=1 beesOnly=true blocked=1 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=SPRING released=0 steps=0 settled=0 sprouted=0 lost=0 tick_us p50=41 p95=150
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=198] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=198]
+ECO_PASS checks=141 nml=true
+chunks=121 peak=121 visits=1 flowSamples=0 speed=1 beesOnly=true blocked=2 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=19 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=41 p95=150
+×256 HUD=true  +0.00 сут.  всходы 11  рост 15 (деревья 15)  гибель 9  sedge гибель @ 2, 250, -9
+×256 HUD=false  +0.01 сут.  всходы 11  рост 15 (деревья 15)  гибель 9  sedge гибель @ 2, 250, -9
+×256 HUD=false  +0.01 сут.  всходы 11  рост 15 (деревья 15)  гибель 9  sedge гибель @ 2, 250, -9
+×256 HUD=true  +0.01 сут.  всходы 11  рост 15 (деревья 15)  гибель 9  sedge гибель @ 2, 250, -9
+[TerraVita] ×256 HUD=true  +1.07 сут.  всходы 23  рост 18 (деревья 15)  гибель 9  dried_grass рост @ 26, 250, -14
+[TerraVita] ×256 HUD=true  +2.13 сут.  всходы 33  рост 30 (деревья 16)  гибель 9  sprouts рост @ 51, 49, -41
+[TerraVita] ×256 HUD=true  +3.20 сут.  всходы 57  рост 44 (деревья 17)  гибель 9  frosted_grass рост @ -33, 81, -42
+[TerraVita] ×256 HUD=true  +12.80 сут.  всходы 205  рост 346 (деревья 23)  гибель 29  frosted_grass рост @ -32, 80, -37
+[TerraVita] ×256 HUD=true  +25.60 сут.  всходы 325  рост 564 (деревья 29)  гибель 96  frosted_grass гибель @ -4, 66, 54
+Sprint completed with 1183 ticks per second, or 0.84 ms per tick
+[TerraVita] ×256 HUD=true  +38.40 сут.  всходы 555  рост 933 (деревья 30)  гибель 323  frosted_grass гибель @ -2, 66, 56
+×256 HUD=true  +38.60 сут.  всходы 561  рост 940 (деревья 30)  гибель 331  frosted_grass гибель @ -26, 80, -38
+chunks=121 peak=121 visits=69895 flowSamples=257 speed=256 beesOnly=true blocked=2 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SUMMER released=753 steps=19 settled=1 sprouted=348 lost=247 tick_us p50=654 p95=965
+
+[fastboot]
+[TerraVita] enabled=true beesOnly=true
+[TerraVita] Test mode speed=256 hud=true
+[TerraVita] ×256 HUD=true  +1.07 сут.  всходы 32  рост 21 (деревья 0)  гибель 22  dried_grass всход @ 4, 250, -17
+[TerraVita] ×256 HUD=true  +2.13 сут.  всходы 51  рост 68 (деревья 0)  гибель 37  dried_grass рост @ 0, 250, -8
+chunks=121 peak=121 visits=4915 flowSamples=17 speed=256 beesOnly=true blocked=0 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=SUMMER released=64 steps=0 settled=0 sprouted=46 lost=8 tick_us p50=1058 p95=2398
+×256 HUD=true  +2.51 сут.  всходы 57  рост 85 (деревья 0)  гибель 43  dried_grass всход @ 66, 66, 75
+
+[client]
+TV_TRIAL resuming existing world TerraVita - Bee Valley
+[TerraVita] enabled=true beesOnly=true
+[TerraVita] Test mode speed=256 hud=true
+[TerraVita] ×256 HUD=true  +1.07 сут.  всходы 90  рост 165 (деревья 1)  гибель 77  oat_grass гибель @ -57, 63, -604
+TV_TRIAL tick=100 online=1 bees=53 otherMobs=0 seed=-947292402749517202
+[TerraVita] ×256 HUD=true  +2.13 сут.  всходы 184  рост 390 (деревья 2)  гибель 154  cattail всход @ 438, 72, -648
+TV_TRIAL tick=200 online=1 bees=200 otherMobs=0 seed=-947292402749517202
+[TerraVita] ×256 HUD=true  +3.20 сут.  всходы 292  рост 643 (деревья 5)  гибель 260  dried_grass рост @ 596, 65, -972
+TV_TRIAL tick=300 online=1 bees=200 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=400 online=1 bees=646 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=500 online=1 bees=653 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=600 online=1 bees=660 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=700 online=1 bees=662 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=800 online=1 bees=635 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=900 online=1 bees=522 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=1000 online=1 bees=480 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=1100 online=1 bees=461 otherMobs=0 seed=-947292402749517202
+[TerraVita] ×256 HUD=true  +12.80 сут.  всходы 2231  рост 6246 (деревья 39)  гибель 2146  dried_grass всход @ 257, 72, -926
+TV_TRIAL tick=1200 online=1 bees=449 otherMobs=0 seed=-947292402749517202

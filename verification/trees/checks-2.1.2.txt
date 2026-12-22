@@ -1,0 +1,84 @@
+TerraVita 2.1.2 | SHA-256 3e08fc5fc81c6b1a10f669ade58f9903b09c31d5a678d37658eff4ec71885333
+treeBenchBare211
+TREES_PASS trees=2553 replays=1881
+treeBenchThawFix
+TREES_PASS trees=15657 replays=11457
+thawBaseFix
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=219] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=219]
+ECO_PASS checks=3190 nml=false
+TREE_CHECK species=11 creative=12 forms=33
+thawFullFix
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=124] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=124]
+ECO_PASS checks=5562 nml=true
+SNOW_CALENDAR biomes=77 natural=[minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:snowy_slopes, minecraft:stony_peaks] phases=12 edges=2 heights=3
+LITTER_PASS quality=0.38752517 -> 0.39848056 food=0.6482813 -> 0.66178125 organic=0.475875 -> 0.517875
+WINTER_PASS plantTypes=16 timing=60 step=40
+SEASON_PASS ticks=9260 phases=12 checks=48812 period=2304000
+TREE_CHECK species=19 creative=20 forms=57
+testGroveSproutsFix
+TV_TRIAL creative=true tab=69 registered=20 hidden=0 missing_models=0
+TV_SNOW volume=MID_WINTER chunks=69 ordinary=3530 hidden=0 coast=50 mountain=0 iceberg=211
+TV_SURFACE phase=MID_WINTER chunks=69 ice=10089 shallow=288 exceptionIce=0 canopySnow=1016 herbs=672 litter=627 snowlogged=214
+SPROUT_BEGIN speed=256 gameTick=691611
+TV_SNOW volume=EARLY_SUMMER chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=270
+TV_SURFACE phase=EARLY_SUMMER chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=793 litter=608 snowlogged=0
+TV_SNOW volume=MID_SUMMER chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=264
+TV_SURFACE phase=MID_SUMMER chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=969 litter=526 snowlogged=0
+TV_SNOW volume=LATE_SUMMER chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=264
+TV_SURFACE phase=LATE_SUMMER chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=1035 litter=388 snowlogged=0
+SPROUT_PASS ticks=1600 trees=8 first=65 gap=40 maxNewLeaves=6 finalWood=[13, 17, 25, 15, 23, 15, 8, 14]
+testCoastLiveFix
+TV_TRIAL creative=true tab=69 registered=20 hidden=0 missing_models=0
+TV_SNOW volume=MID_WINTER chunks=81 ordinary=19741 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_WINTER chunks=81 ice=192 shallow=66 exceptionIce=0 canopySnow=2462 herbs=1543 litter=333 snowlogged=89
+TV_SNOW volume=MID_WINTER+280 chunks=441 ordinary=82947 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_WINTER+280 chunks=441 ice=770 shallow=294 exceptionIce=0 canopySnow=16294 herbs=11212 litter=1215 snowlogged=279
+TV_SNOW volume=LATE_WINTER chunks=81 ordinary=19738 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_WINTER chunks=81 ice=207 shallow=72 exceptionIce=0 canopySnow=2373 herbs=1569 litter=320 snowlogged=89
+TV_SNOW volume=LATE_WINTER+280 chunks=441 ordinary=83045 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_WINTER+280 chunks=441 ice=865 shallow=327 exceptionIce=0 canopySnow=15864 herbs=11315 litter=1173 snowlogged=279
+TV_SNOW volume=EARLY_SPRING chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_SPRING chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=4270 litter=310 snowlogged=0
+TV_SNOW volume=EARLY_SPRING+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_SPRING+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=32636 litter=1125 snowlogged=0
+TV_SNOW volume=MID_SPRING chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_SPRING chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=5097 litter=291 snowlogged=0
+TV_SNOW volume=MID_SPRING+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_SPRING+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=33254 litter=1045 snowlogged=0
+TV_SNOW volume=LATE_SPRING chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_SPRING chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=5264 litter=216 snowlogged=0
+TV_SNOW volume=LATE_SPRING+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_SPRING+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=33886 litter=885 snowlogged=0
+TV_SNOW volume=EARLY_SUMMER chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_SUMMER chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=5323 litter=128 snowlogged=0
+TV_SNOW volume=EARLY_SUMMER+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_SUMMER+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=34263 litter=582 snowlogged=0
+TV_SNOW volume=MID_SUMMER chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_SUMMER chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=5392 litter=59 snowlogged=0
+TV_SNOW volume=MID_SUMMER+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_SUMMER+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=34182 litter=257 snowlogged=0
+TV_SNOW volume=LATE_SUMMER chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_SUMMER chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=5346 litter=9 snowlogged=0
+TV_SNOW volume=LATE_SUMMER+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_SUMMER+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=34520 litter=84 snowlogged=0
+TV_SNOW volume=EARLY_AUTUMN chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_AUTUMN chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=5324 litter=0 snowlogged=0
+TV_SNOW volume=EARLY_AUTUMN+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_AUTUMN+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=34144 litter=3 snowlogged=0
+TV_SNOW volume=MID_AUTUMN chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_AUTUMN chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=5089 litter=556 snowlogged=0
+TV_SNOW volume=MID_AUTUMN+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_AUTUMN+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=32949 litter=7030 snowlogged=0
+TV_SNOW volume=LATE_AUTUMN chunks=81 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_AUTUMN chunks=81 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=4938 litter=2878 snowlogged=0
+TV_SNOW volume=LATE_AUTUMN+280 chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=LATE_AUTUMN+280 chunks=441 ice=0 shallow=0 exceptionIce=0 canopySnow=0 herbs=32536 litter=11018 snowlogged=0
+TV_SNOW volume=EARLY_WINTER chunks=81 ordinary=19741 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_WINTER chunks=81 ice=27 shallow=13 exceptionIce=0 canopySnow=2567 herbs=1671 litter=267 snowlogged=0
+TV_SNOW volume=EARLY_WINTER+280 chunks=441 ordinary=82996 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=EARLY_WINTER+280 chunks=441 ice=91 shallow=26 exceptionIce=0 canopySnow=15316 herbs=10839 litter=1130 snowlogged=0
+TV_SNOW volume=MID_WINTER chunks=81 ordinary=19755 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_WINTER chunks=81 ice=85 shallow=20 exceptionIce=0 canopySnow=2545 herbs=1692 litter=264 snowlogged=0
+TV_SNOW volume=MID_WINTER+280 chunks=441 ordinary=83103 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SURFACE phase=MID_WINTER+280 chunks=441 ice=162 shallow=79 exceptionIce=0 canopySnow=15149 herbs=10938 litter=1098 snowlogged=0
+TV_SYNC DONE checks=3247 unmatched=0 phases=12 palette=12 maxAge=2

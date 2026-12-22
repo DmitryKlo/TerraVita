@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snowy_slopes",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:jagged_peaks",
+    { "id": "#c:is_mountain/peak", "required": false },
+    { "id": "#c:is_iceberg", "required": false }
+  ]
+}

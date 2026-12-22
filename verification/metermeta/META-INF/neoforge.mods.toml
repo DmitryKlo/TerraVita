@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Unspecified"
+[[mods]]
+modId="tvmeter"
+version="1.0.0"
+displayName="Test tick sampler"

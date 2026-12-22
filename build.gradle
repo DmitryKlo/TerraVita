@@ -1,0 +1,90 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+group = 'dev.terravita'
+version = '0.2.2'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.268'
+    mods { terravita { sourceSet sourceSets.main } }
+}
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies {
+    if (file('local/sereneseasons.jar').isFile() && file('local/glitchcore.jar').isFile())
+        compileOnly files('local/sereneseasons.jar','local/glitchcore.jar')
+    else {
+        compileOnly 'curse.maven:serene-seasons-291874:6182596'
+        compileOnly 'curse.maven:glitchcore-955399:8109792'
+    }
+    if (file('local/dynamicwaters.jar').isFile()) compileOnly files('local/dynamicwaters.jar')
+    else compileOnly 'maven.modrinth:wL4lvEci:GrLOBwTx'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    from sourceSets.main.output
+    include 'dev/terravita/api/**'
+}
+tasks.named('assemble') { dependsOn 'apiJar' }
+
+// Keep all test hooks out of the distributed jar.
+sourceSets {
+    checks {
+        java.srcDir 'verification/checks'
+        compileClasspath = sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+    consumer {
+        java.srcDir 'verification/consumer'
+        compileClasspath = sourceSets.main.compileClasspath + files(tasks.named('apiJar'))
+    }
+}
+tasks.register('checksJar', Jar) {
+    dependsOn checksClasses
+    archiveClassifier = 'checks'
+    destinationDirectory = layout.buildDirectory.dir('verification')
+    from sourceSets.main.output
+    from sourceSets.checks.output
+}
+tasks.register('consumerJar', Jar) {
+    dependsOn consumerClasses
+    archiveBaseName = 'soilconsumer'
+    destinationDirectory = layout.buildDirectory.dir('verification')
+    from sourceSets.consumer.output
+    from 'verification/metadata'
+}
+sourceSets {
+    meter {
+        java.srcDir 'verification/meter'
+        compileClasspath = sourceSets.main.compileClasspath
+    }
+}
+tasks.register('meterJar', Jar) {
+    dependsOn meterClasses
+    archiveBaseName = 'tvmeter'
+    destinationDirectory = layout.buildDirectory.dir('verification')
+    from sourceSets.meter.output
+    from 'verification/metermeta'
+}
+sourceSets {
+    launch {
+        java.srcDir 'verification/launch'
+        compileClasspath = sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+tasks.register('launchJar', Jar) {
+    dependsOn launchClasses
+    archiveBaseName = 'tvtrial'
+    destinationDirectory = layout.buildDirectory.dir('verification')
+    from sourceSets.launch.output
+    from 'verification/launchmeta'
+}

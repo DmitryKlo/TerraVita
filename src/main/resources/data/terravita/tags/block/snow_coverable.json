@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    { "id": "nomansland:grass_sprouts", "required": false },
+    { "id": "nomansland:oat_grass", "required": false },
+    { "id": "nomansland:dried_grass", "required": false },
+    { "id": "nomansland:frosted_grass", "required": false },
+    { "id": "nomansland:short_beachgrass", "required": false },
+    { "id": "nomansland:tall_beachgrass", "required": false },
+    { "id": "nomansland:clover_patch", "required": false },
+    { "id": "nomansland:ground_ivy", "required": false },
+    { "id": "goodending:clovers", "required": false },
+    { "id": "goodending:four_leaf_clovers", "required": false },
+    { "id": "goodending:big_clover", "required": false },
+    { "id": "goodending:big_four_leaf_clover", "required": false }
+  ]
+}

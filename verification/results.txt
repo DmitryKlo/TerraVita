@@ -1,0 +1,86 @@
+[v6base]
+[TerraVita] enabled=true beesOnly=false
+360 biome entry/entries set between 8, 284, -32 and 20, 304, 24
+300 biome entry/entries set between -8, 244, -20 and 28, 264, -4
+chunks=121 peak=121 visits=0 flowSamples=0 beesOnly=false blocked=0 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=ANY released=0 steps=0 settled=0 sprouted=0 lost=0 tick_us p50=39 p95=107
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=333] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=333]
+ECO_PASS checks=98 nml=false
+chunks=121 peak=121 visits=0 flowSamples=0 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=ANY released=20 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=39 p95=107
+METER serverTick=334 loaded=1089 heapMiB=472 p50_us=750 p95_us=1392
+10, 250, -14  Block{minecraft:bee_nest} Colony[last=5334, stores=4.16, strength=2, split=96334] валежник=8 семьи=1 наносы=0
+5, 250, -12  Block{minecraft:oak_log} Litter[last=334, rot=0.0, fungus=true, stump=false] валежник=8 семьи=1 наносы=0
+24, 249, -14  качество 44%  влага 37%  питание 63%  органика 46%  pH 6.5  дренаж 54%  t=-0.7 °C  свет 0  грунтовые воды 10.4 м  плотность 0%  кроны 0%  пионеры 0%
+chunks=121 peak=121 visits=4 flowSamples=2 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=ANY released=20 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=39 p95=108
+Test passed, count: 4
+Summoned new Pig
+Test passed, count: 13
+Sprint completed with 12782 ticks per second, or 0.08 ms per tick
+chunks=121 peak=121 visits=98629 flowSamples=6802 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=ANY released=318 steps=19 settled=59 sprouted=136 lost=39 tick_us p50=7 p95=38
+10, 250, -14  Block{minecraft:bee_nest} Colony[last=143319, stores=0.0, strength=0, split=96334] валежник=8 семьи=1 наносы=0
+24, 251, -15  Block{minecraft:bee_nest} Colony[last=143117, stores=0.21999943, strength=3, split=96334] валежник=0 семьи=2 наносы=0
+5, 250, -12  Block{minecraft:oak_log} Litter[last=144085, rot=0.28656632, fungus=true, stump=false] валежник=8 семьи=1 наносы=0
+3, 272, 3  качество 57%  влага 40%  питание 85%  органика 52%  pH 6.5  дренаж 54%  t=-26.9 °C  свет 15  грунтовые воды 10.4 м  плотность 0%  кроны 0%  пионеры 2%
+The time is 144411
+Test passed, count: 12
+Test passed, count: 13
+METER serverTick=144412 loaded=1089 heapMiB=572 p50_us=85 p95_us=3815
+
+[v6full]
+[TerraVita] enabled=true beesOnly=true
+360 biome entry/entries set between 8, 284, -32 and 20, 304, 24
+300 biome entry/entries set between -8, 244, -20 and 28, 264, -4
+chunks=121 peak=121 visits=0 flowSamples=0 beesOnly=true blocked=1 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=SPRING released=0 steps=0 settled=0 sprouted=0 lost=0 tick_us p50=44 p95=101
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=204] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=204]
+ECO_PASS checks=134 nml=true
+chunks=121 peak=121 visits=0 flowSamples=0 beesOnly=true blocked=2 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=19 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=44 p95=101
+METER serverTick=204 loaded=1089 heapMiB=402 p50_us=545 p95_us=1063
+10, 250, -14  Block{minecraft:bee_nest} Colony[last=5204, stores=4.16, strength=2, split=96204] валежник=8 семьи=1 наносы=0
+5, 250, -12  Block{nomansland:willow_log} Litter[last=204, rot=0.0, fungus=true, stump=false] валежник=8 семьи=1 наносы=0
+24, 249, -14  качество 44%  влага 37%  питание 63%  органика 46%  pH 6.5  дренаж 54%  t=-0.7 °C  свет 0  грунтовые воды 9.9 м  плотность 0%  кроны 0%  пионеры 0%
+chunks=121 peak=121 visits=4 flowSamples=2 beesOnly=true blocked=2 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=19 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=44 p95=101
+Test passed, count: 4
+Summoned new Pig
+Test failed
+Sprint completed with 21275 ticks per second, or 0.05 ms per tick
+chunks=121 peak=121 visits=93576 flowSamples=25 beesOnly=true blocked=3 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=91 steps=19 settled=1 sprouted=51 lost=3 tick_us p50=6 p95=42
+10, 250, -14  Block{minecraft:bee_nest} Colony[last=143189, stores=0.0, strength=0, split=96204] валежник=8 семьи=1 наносы=0
+24, 251, -15  Block{minecraft:bee_nest} Colony[last=142988, stores=0.0, strength=0, split=96204] валежник=0 семьи=1 наносы=0
+5, 250, -12  Block{nomansland:willow_log} Litter[last=143955, rot=0.28858733, fungus=true, stump=false] валежник=8 семьи=1 наносы=0
+3, 272, 3  качество 57%  влага 40%  питание 85%  органика 52%  pH 6.5  дренаж 54%  t=-26.9 °C  свет 15  грунтовые воды 9.9 м  плотность 0%  кроны 0%  пионеры 2%
+The time is 144369
+Test passed, count: 16
+Test failed
+METER serverTick=144369 loaded=1089 heapMiB=562 p50_us=294 p95_us=448
+
+[playbase]
+[TerraVita] enabled=false beesOnly=false
+[Not Secure] [Server] PIG_PRESENT
+
+[playfull]
+[TerraVita] enabled=true beesOnly=true
+chunks=121 peak=121 visits=262 flowSamples=0 beesOnly=true blocked=0 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=SPRING released=0 steps=0 settled=0 sprouted=0 lost=0 tick_us p50=43 p95=386
+10, 250, -14  Block{minecraft:bee_nest} Colony[last=143189, stores=0.0, strength=0, split=96204] валежник=8 семьи=1 наносы=0
+24, 251, -15  Block{minecraft:bee_nest} Colony[last=142988, stores=0.0, strength=0, split=96204] валежник=0 семьи=1 наносы=0
+5, 250, -12  Block{nomansland:willow_log} Litter[last=143955, rot=0.28858733, fungus=true, stump=false] валежник=8 семьи=1 наносы=0
+3, 272, 3  качество 57%  влага 40%  питание 85%  органика 52%  pH 6.5  дренаж 54%  t=-26.9 °C  свет 15  грунтовые воды 9.9 м  плотность 0%  кроны 0%  пионеры 2%
+The time is 145148
+Test passed, count: 16
+Test failed
+chunks=121 peak=121 visits=270 flowSamples=2 beesOnly=true blocked=0 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=SPRING released=0 steps=0 settled=0 sprouted=0 lost=0 tick_us p50=43 p95=386
+[Not Secure] [Server] NO_PIG
+
+[client]
+TV_TRIAL creating new world TerraVita - Bee Valley
+[TerraVita] enabled=true beesOnly=true
+[TerraVita] Founder nest -3, 121, -4 flowers=0
+TV_TRIAL tick=100 online=1 bees=2 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=200 online=1 bees=2 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=300 online=1 bees=2 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=400 online=1 bees=2 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=500 online=1 bees=2 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=600 online=1 bees=2 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=700 online=1 bees=2 otherMobs=0 seed=-947292402749517202
+TV_TRIAL tick=34000 online=1 bees=0 otherMobs=0 seed=-947292402749517202
+
+[existing saves]
+unchanged level.dat checksums = 11

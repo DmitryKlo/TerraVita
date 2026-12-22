@@ -1,0 +1,12 @@
+baseline | 96 samples | DONE checks=3246 unmatched=0 phases=12 palette=12 maxAge=2
+tints | 96 samples | DONE checks=3247 unmatched=0 phases=12 palette=12 maxAge=3
+living-forest | 107 samples | checks=1800 latest=124 oneBehind=1216 maxAge=3 unmatched=0
+syncBase | CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=217] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=217]
+syncBase | TREE_CHECK species=11 creative=12 forms=33
+syncBase | ECO_PASS checks=2376 nml=false
+syncB | CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=141] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=141]
+syncB | TREE_CHECK species=19 creative=20 forms=57
+syncB | ECO_PASS checks=4119 nml=true
+syncB | SEASON_PASS ticks=9260 phases=12 checks=37066 period=2304000
+testSwitch | installed=true checks=175 errors=0
+testBasic | installed=false checks=175 errors=0

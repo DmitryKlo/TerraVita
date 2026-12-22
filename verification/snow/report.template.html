@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Снег в Living Forest · TerraVita 2.0.2</title>
+<style>
+:root{color-scheme:dark;--line:#344c4a;--txt:#f4f9f7;--green:#bfe5bb;--shade:#adc4c2;--paper:#112422}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1918;color:var(--txt);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1168px;margin:auto;padding:32px clamp(14px,3.5vw,46px)}
+header,.cap,.buttons,.results{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;color:var(--green);font-size:13px;letter-spacing:.1em}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(27px,4vw,45px);letter-spacing:-.035em;line-height:1.15;margin:22px 0 8px}
+h2{margin:30px 0 12px;font-size:22px}
+p,.cap,footer{color:var(--shade)}
+.buttons{margin:20px 0 10px;gap:6px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--txt);padding:8px 12px;flex:1 1 auto;cursor:pointer;border-radius:8px}
+button:hover{border-color:var(--green)}
+button[aria-pressed=true]{background:var(--green);color:#0e251c;font-weight:650}
+button:focus-visible{outline:2px solid #fcce7d;outline-offset:2px}
+figure{background:#061311;border:1px solid var(--line);overflow:hidden;border-radius:10px}
+img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain}
+img[hidden]{display:none}
+.cap{padding:12px 16px;font-size:14px}
+strong{color:var(--txt)}
+.results{align-items:stretch;margin-top:16px;gap:8px}
+.results div{flex:1;background:var(--paper);border-radius:8px;padding:15px 18px}
+.results b{display:block;font-weight:680;font-size:30px;color:var(--green);line-height:1.2}
+.results span{font-size:14px;color:var(--shade)}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin:12px auto 18px}
+td,th{padding:8px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--shade);font-weight:500}
+td:first-child,th:first-child{text-align:left}
+footer{padding:18px 0 2px;margin-top:24px;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:660px){body{font-size:14px}main{padding-top:16px}header,.cap{font-size:12px;letter-spacing:0}
+.cap{padding:10px;gap:4px;align-items:start;flex-direction:column}
+.buttons button{padding:8px 6px}.results{flex-wrap:wrap}.results div{flex-basis:100%;display:flex;gap:15px;align-items:center;padding:10px 14px}
+.results b{font-size:24px;min-width:82px}.results span{font-size:13px}td,th{font-size:12px;padding:7px 4px}}
+</style>
+<body>
+<main>
+<header><b>TERRAVITA &nbsp; 2.0.2</b><span>LIVING FOREST &nbsp; / &nbsp; ×256</span></header>
+<h1>Снег на каменистом берегу</h1>
+<p>Один ракурс на стыке леса и айсберга. Выберите сезон или нажмите ← и →, чтобы сравнить кадры с табло.</p>
+<div id="steps" class="buttons" role="group" aria-label="Выберите кадр"></div>
+<figure>
+<div id="photos"></div>
+<figcaption class="cap" aria-live="polite"><strong id="caption"></strong><span>Координаты 853, 89, 480 &nbsp;·&nbsp; Сид 875415</span></figcaption>
+</figure>
+<section class="results">
+<div><b id="checks"></b><span>проверок осадков на клиенте</span></div>
+<div><b id="errors"></b><span>расхождений с календарём</span></div>
+<div><b id="chunks"></b><span>чанк проверен целиком</span></div>
+</section>
+<h2>Когда меняется покров</h2>
+<p>В таблице указано число заснеженных поверхностей вокруг игрока. Тик 0 совпадает со сменой даты на табло. На ×256 один день занимает примерно 94 серверных тика.</p>
+<div id="times" class="buttons" role="group" aria-label="Выберите смену сезона">
+<button data-phase="EARLY_WINTER">Начало зимы</button><button data-phase="EARLY_SPRING">Начало весны</button>
+</div>
+<table>
+<thead><tr><th>Тик</th><th>3 × 3 чанка</th><th>7 × 7 чанков</th><th>21 × 21 чанк</th></tr></thead>
+<tbody id="surface"></tbody>
+</table>
+<p>На первом зимнем тике сервер начал укладывать снег. К 20-му тику интенсивность осадков достигла порога, при котором игра регистрирует снегопад. Ближние чанки обрабатывались первыми.</p>
+<h2>Проверка всех высот</h2>
+<p>Число позиций со слоями снега в 441 чанке, включая снег под листвой. Отдельно показаны айсберги. Цельные снежные блоки и лёд в подсчёт не входят.</p>
+<table>
+<thead><tr><th>Момент</th><th>Обычная местность</th><th>Айсберги</th></tr></thead>
+<tbody id="volumes"></tbody>
+</table>
+<footer>Копия сохранённого мира · Minecraft 1.21.1 · NeoForge 21.1.262 · Serene Seasons 10.1.0.3 · Serene Seasons Plus 5.2.4.1 · Dynamic Waters 15.0.0. Стенд начал наблюдение с поздней осени, прошёл всю зиму и начало весны, затем перевёл календарь к началу лета. Кадры и замеры сделаны в одном прогоне. Точный срок оттепели зависит от рельефа и нагрузки.</footer>
+</main>
+<script>
+const sample=/* OBSERVATIONS */
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ru-RU')
+const mode={SNOW:"Снег",RAIN:"Дождь",CLEAR:"Ясно"}
+let index=1
+function setTime(phase){
+ for(const b of el("times").children)b.setAttribute('aria-pressed',b.dataset.phase===phase)
+ el("surface").replaceChildren()
+ for(const row of sample.transitions[phase])addRow('surface',row.map(fmt))
+}
+function addRow(id,cells){
+ const tr=el(id).insertRow()
+ for(const cell of cells)tr.insertCell().textContent=cell
+}
+function activate(i) {
+ index=(i+sample.phases.length)%sample.phases.length
+ const now=sample.phases[index]
+ for(let j=0;j<sample.phases.length;j++){
+    el("photos").children[j].hidden=j!==index
+    el("steps").children[j].setAttribute("aria-pressed",j===index)
+ }
+ el('caption').textContent=now.label+" · день "+now.day+" из 96 · "+mode[now.weather]
+ setTime(index>=3?"EARLY_SPRING":"EARLY_WINTER")
+}
+sample.phases.forEach((p,i)=>{
+ const img=new Image()
+ img.alt=p.label+", день "+p.day+" из 96"
+ img.src=p.image
+ img.hidden=true
+ el('photos').append(img)
+ const b=document.createElement("button")
+ b.textContent=p.label
+ b.onclick=()=>activate(i)
+ el("steps").append(b)
+ if(sample.volumes[p.phase]){
+  const {ordinary,iceberg}=sample.volumes[p.phase]
+  addRow('volumes',[p.label,fmt(ordinary),fmt(iceberg)])
+ }
+})
+for(const b of el('times').children)b.onclick=()=>setTime(b.dataset.phase)
+el('checks').textContent=fmt(sample.result.checks)
+el('errors').textContent=fmt(sample.result.mismatch)
+el('chunks').textContent=fmt(sample.volumes.EARLY_SPRING.chunks)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  activate(index+(e.key==='ArrowRight'?1:-1))
+  if(el('steps').contains(document.activeElement))el('steps').children[index].focus()
+ }
+})
+activate(1)
+</script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerraVita · Деревья 2.1.1</title>
+<style>
+:root{color-scheme:dark;--page:#111914;--paper:#19251d;--line:#354638;--muted:#adc1af;--ink:#f3f5e9;--lime:#c3e896;--tan:#eab577}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);font:15px/1.5 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:auto;padding:30px 32px}
+header,.tools,.label,nav,.buttons,.choose,.caption,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:22px}
+small,.eyebrow,.label,footer{color:var(--muted);font-size:13px}
+.eyebrow{color:var(--lime);letter-spacing:.16em;font-weight:700;font-size:12px}
+h1,h2,h3,p{margin:0}
+h1{font:500 clamp(30px,3.5vw,44px)/1.25 Georgia,serif;letter-spacing:-.03em}
+h2{font:500 26px/1.35 Georgia,serif;margin:24px 0 10px}
+h3{font-size:18px;font-weight:550}
+strong{color:var(--lime)}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px 14px}
+button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--lime)}
+button[aria-pressed=true]{background:var(--lime);color:#182412;border-color:var(--lime)}
+nav,.buttons,.choose{justify-content:flex-start;gap:6px}
+.tools{margin:20px 0 10px}
+.tools label{display:flex;align-items:center;gap:6px}
+input{accent-color:var(--lime);width:17px;height:17px}
+.caption{gap:5px;color:var(--muted);font-size:14px}
+#bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:9px 0}
+#bars button{padding:11px 12px;text-align:left;position:relative;overflow:hidden;line-height:1.3}
+#bars b{font-weight:600;font-size:22px}
+#bars span{float:right;font-size:13px;margin-top:7px}
+#bars i{position:absolute;bottom:0;left:0;height:4px;background:var(--lime)}
+#bars button[aria-pressed=true] i{background:#5c8d36}
+[hidden]{display:none!important}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+#cards.shore{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cards.shore canvas{height:clamp(275px,30vw,400px)}
+article{min-width:0;border:1px solid var(--line);background:linear-gradient(160deg,#243328,var(--paper));border-radius:14px;padding:16px 17px 13px}
+canvas{display:block;width:100%;height:clamp(262px,24vw,320px);margin:5px 0 0;cursor:grab;touch-action:pan-y}
+canvas:active{cursor:grabbing}
+#shots{margin:18px 0}
+#photos img{width:100%;height:auto;border-radius:12px;display:block;margin:12px 0}
+#shotButtons{flex-wrap:wrap}
+article .caption{border-top:1px solid var(--line);padding-top:10px}
+.label{color:var(--tan);font-size:14px;margin-top:2px}
+.foot,p{color:var(--muted)}
+.foot{font-size:13px;justify-content:flex-start;gap:18px}
+a{color:var(--lime)}
+#caption{max-width:92ch}
+#tablebox{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;text-align:right;white-space:nowrap}
+th,td{padding:10px 16px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);background:var(--paper)}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(4){color:var(--lime);font-weight:650}
+td button{padding:0;background:none;border:0;border-radius:0;border-bottom:1px dotted var(--muted)}
+tr:hover{background:var(--paper)}
+footer{padding-top:15px}
+@media(max-width:900px){
+main{padding:20px 16px}#bars button{padding:8px 4px;text-align:center}#bars span{display:block;float:none;font-size:12px;margin:1px 0 4px}
+#bars{gap:5px}#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}article{padding:12px}
+}
+@media(max-width:700px){
+body{font-size:14px}#cards,#cards.shore{grid-template-columns:minmax(0,1fr)}main{padding:18px 12px}header{gap:14px}
+#bars span{font-size:10px}#bars b{font-size:19px}#bars{gap:3px}#bars button{padding:7px 0}
+button,select{padding:7px 10px}nav{width:100%}nav button{flex:auto;padding:9px 7px;font-size:13px;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="eyebrow">TERRAVITA &nbsp; / &nbsp; 2.1.1</div><h1>Кроны и листопад</h1></div>
+  <nav aria-label="Сравнение">
+    <button id="shore">Дуб у берега</button><button id="game" hidden>В игре</button>
+    <button id="oaks">Три дуба</button><button id="species">Все породы</button><button id="rare">Гиганты</button>
+  </nav>
+</header>
+<section id="shots" hidden>
+  <div id="shotButtons" class="buttons"></div>
+  <div id="photos"></div>
+  <p id="photoCaption"></p>
+  <small id="photoSource"></small>
+</section>
+<section id="models">
+<div class="tools">
+  <div id="title" class="caption">Диаметр кроны в блоках и доля деревьев при рождении</div>
+  <div class="choose" id="filters" hidden>
+    <select id="kind" aria-label="Порода"></select>
+    <button id="prev" aria-label="Предыдущий образец">‹</button>
+    <span id="sample"></span><button id="next" aria-label="Следующий образец">›</button>
+  </div>
+  <div class="buttons">
+    <label><input id="bare" type="checkbox"> Скрыть листву</label>
+    <button id="angle" title="Сменить ракурс">↻ Повернуть</button>
+    <select id="view" aria-label="Ракурс"><option>Объём</option><option>Сбоку</option><option>Сверху</option></select>
+  </div>
+</div>
+<div id="bars" role="group" aria-label="Диаметр дуба"></div>
+<div id="cards" aria-live="polite"></div>
+<p id="caption"></p>
+</section>
+<h2>Сравнение ширины кроны</h2>
+<p id="basis"></p>
+<div id="tablebox"><table>
+  <thead><tr><th>Порода</th><th>Minecraft</th><th>2.0.2</th><th>2.1.1</th><th>Высота</th><th>Брёвна</th><th>Листва</th></tr></thead>
+  <tbody id="results"></tbody>
+</table></div>
+<footer>Измерения на сервере NeoForge · Minecraft 1.21.1 · Dynamic Waters 15 · No Man’s Land 1.6.5<br>
+Модели построены по координатам древесины и листвы. Цвета условные. Таблица показывает рост на открытом участке. В лесу рост ограничивают доступное место, свет и почва.</footer>
+</main>
+<script>
+"use strict"
+const data=/*DATA*/
+const el=id=>document.getElementById(id)
+const names={
+  oak:"Дуб",dark_oak:"Тёмный дуб",autumnal_oak:"Осенний дуб",birch:"Берёза",yellow_birch:"Жёлтая берёза",
+  spruce:"Ель",cedar:"Кедр",acacia:"Акация",jungle:"Тропическое дерево",cherry:"Вишня",
+  pale_cherry:"Бледная вишня",mangrove:"Мангровое дерево",azalea:"Азалия",walnut:"Орех",
+  cypress:"Кипарис",willow:"Ива",alder:"Ольха",maple:"Клён",red_maple:"Красный клён"
+}
+const colors={oak:0x81ad49,dark_oak:0x488351,autumnal_oak:0xe89339,birch:0xa5c658,yellow_birch:0xd8b63c,
+  spruce:0x497969,cedar:0x548968,acacia:0x9fad40,jungle:0x529841,cherry:0xf599b0,pale_cherry:0xffc4cc,
+  mangrove:0x5c963b,azalea:0x8ebc56,walnut:0x669643,cypress:0x56845f,willow:0x80a850,
+  alder:0x59994c,maple:0xd5943b,red_maple:0xcb5243}
+const oaks=["oak","dark_oak","autumnal_oak"]
+let mode="oaks",diameter=9,sample=0,turn=0,drag=0
+const fmt=(n,d=1)=>n.toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d})
+const vanilla=k=>"vanilla_"+(k==="jungle"?"jungle_tree":k)
+const rotate=(k)=>{turn=(turn+k+4)%4;draw()}
+const add=(tag,where,text,cls="")=>{
+  let n=document.createElement(tag)
+  if(text!=null)n.textContent=text
+  if(cls)n.className=cls
+  where.appendChild(n)
+  return n
+}
+function palette(color,v) {
+  return "rgb("+[16,8,0].map(i=>Math.min(255,Math.round((color>>i&255)*v))).join(",")+")"
+}
+function draw() {
+  if(mode==="game")return
+  const iso=el("view").selectedIndex===0,up=el("view").selectedIndex===2
+  const a=turn*Math.PI/2+(iso?.58:0)+drag
+  const sa=Math.sin(a),ca=Math.cos(a),se=iso?.39:up?1:0,ce=Math.sqrt(1-se*se)
+  const plane=(x,y,z)=>[x*ca-z*sa,(x*sa+z*ca)*se-y*ce]
+  const depth=([x,y,z])=>ce*(x*sa+z*ca)+y*se
+  const axes=[[1,0,0],[0,1,0],[0,0,1]]
+  const faces=[]
+  for (let i=0;i<3;i++) {
+    const direction=depth(axes[i])
+    if(Math.abs(direction)<1e-6)continue
+    const sign=Math.sign(direction), delta=axes[i].map(v=>v*sign)
+    const corners=[[0,0],[0,1],[1,1],[1,0]].map(([j,k])=>{
+      const point=[]
+      point[i]=sign>0?1:0
+      point[(i+1)%3]=j
+      point[(i+2)%3]=k
+      return point
+    })
+    faces.push({corners,delta,light:[.68,1.15,.90][i]})
+  }
+  const panels=Array.from(el('cards').children)
+  let scale=1e4
+  for(const node of panels) {
+    const tree=node.tree, canvas=node.querySelector('canvas')
+    canvas.width=canvas.clientWidth*2
+    canvas.height=canvas.clientHeight*2
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
+    for (const [x,y,z] of tree.wood.concat(tree.leaves)) {
+      const [u,v]=plane(x+.5,y+.5,z+.5)
+      minX=Math.min(minX,u);maxX=Math.max(maxX,u)
+      minY=Math.min(minY,v);maxY=Math.max(maxY,v)
+    }
+    node.center=[(maxX+minX)/2,(maxY+minY)/2]
+    scale=Math.min(scale,(canvas.width-15)/(maxX-minX+2.4),(canvas.height-22)/(maxY-minY+2.5))
+  }
+  for (const node of panels) {
+    const {tree,kind,center}=node,canvas=node.querySelector("canvas"),ctx=canvas.getContext("2d")
+    const project=(point)=>{
+      const [u,v]=plane(...point)
+      return [canvas.width*.5+scale*(u-center[0]),canvas.height*.5+scale*(v-center[1])]
+    }
+    function polygon(points,color,line) {
+      ctx.beginPath()
+      ctx.moveTo(...project(points[0]))
+      for(let j=1;j<points.length;j++)ctx.lineTo(...project(points[j]))
+      ctx.closePath()
+      ctx.fillStyle=color
+      ctx.fill()
+      ctx.lineWidth=1.05
+      ctx.strokeStyle=line
+      ctx.stroke()
+    }
+    const bark=kind.includes("birch")?0xd9c9aa:kind==="dark_oak"?0x754c34:0x9f7046
+    const display=el("bare").checked?tree.wood:tree.wood.concat(tree.leaves)
+    const voxels=new Map(display.map((p,i)=>[p.join(","),i<tree.wood.length?bark:colors[kind]]))
+    if (iso) {
+      for(let x=-2;x<3;x++)for(let z=-2;z<3;z++)
+        polygon([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],"#374632","#263529")
+    }
+    for (const p of display.slice().sort((a,b)=>depth(a)-depth(b))) {
+      const [x,y,z]=p
+      const color=voxels.get(p.join(","))
+      const noise=.91+.18*((x*19349663^y*83492791^z*73856093)&255)/255
+      for (const f of faces) {
+        if(voxels.has(p.map((v,j)=>v+f.delta[j]).join(",")))continue
+        polygon(f.corners.map(pt=>pt.map((v,j)=>p[j]+v)),palette(color,f.light*noise),palette(color,.75*f.light))
+      }
+    }
+  }
+}
+function card(kind,title,tree) {
+  const box=add("article",el("cards"))
+  box.tree=tree
+  box.kind=kind
+  add("h3",box,title)
+  const base=tree.wood.filter(p=>p[1]===0)
+  const edge=i=>Math.max(...base.map(p=>p[i]))-Math.min(...base.map(p=>p[i]))+1
+  add("div",box,"Крона "+tree.dx+"×"+tree.dz+" · Ствол "+edge(0)+"×"+edge(2)+" · Высота "+tree.height,"label")
+  const c=add("canvas",box)
+  c.setAttribute("aria-label",title+" в блоках")
+  c.onpointerdown=e=>{
+    c.setPointerCapture(e.pointerId)
+    const start=e.clientX
+    c.onpointermove=m=>{drag=(m.clientX-start)/120;draw()}
+    c.onpointerup=c.onpointercancel=()=>{
+      c.onpointermove=null
+      const step=Math.round(drag*2/Math.PI)
+      drag=0;rotate(step)
+    }
+  }
+  const sub=add("div",box,null,"caption")
+  add("span",sub,"Древесина "+tree.wood.length)
+  add("span",sub,"Листва "+tree.leaves.length)
+  add("strong",sub,(tree.leaves.length+tree.wood.length)+(tree.limit?"/"+tree.limit:"")+" бл.")
+  box.title="Семя "+tree.seed
+}
+function change(which,at=0) {
+  mode=which
+  sample=at
+  for(const id of ["shore","oaks","species","rare","game"])el(id).setAttribute("aria-pressed",mode===id)
+  el("models").hidden=mode==="game"
+  el("shots").hidden=mode!=="game"
+  if(mode==="game")return
+  el("filters").hidden=mode==="oaks"||mode==="shore"
+  el("title").hidden=!el("filters").hidden
+  el("bars").hidden=mode!=="oaks"
+  el("title").textContent=mode==="shore"?"Тёмный дуб · Living Forest · одно дерево до и после обновления":"Диаметр кроны в блоках и доля деревьев при рождении"
+  el("cards").classList.toggle("shore",mode==="shore")
+  el("cards").replaceChildren()
+  const k=el("kind").value
+  if(mode==="shore") {
+    card("dark_oak","2.1.0 · до обновления",data.shore[0])
+    card("dark_oak","2.1.1 · после обновления",data.shore[1])
+    el("caption").textContent="Сохранение и его тестовая копия весной. На обращённом к воде краю кроны было 39 листовых блоков, осталось 12. Скройте листву, чтобы сравнить ствол и ветви. Все брёвна на месте."
+  } else if(mode==="oaks") {
+    for(const [i,node] of Array.from(el("bars").children).entries())node.setAttribute("aria-pressed",i+6===diameter)
+    for(const name of oaks) {
+      const t=Object.values(data.new[name]).find(t=>t.dx===diameter&&!t.giant)
+      card(name,names[name],t)
+    }
+    const i=diameter-6
+    el("caption").textContent="Из "+fmt(data.n,0)+" дубов диаметр "+diameter+" получили "+fmt(data.counts[i],0)+
+      ". Расчётная вероятность "+fmt(data.expected[i]*100,2)+"%. На каждые два дополнительных блока она уменьшается вдвое."
+  } else if(mode==="species") {
+    el("sample").textContent=(sample+1)+" / 16"
+    const ref=data.new[vanilla(k)]
+    if(ref)card(k,"Minecraft",ref[sample])
+    card(k,"TerraVita 2.0.2",data.old[k][sample])
+    card(k,"TerraVita 2.1.1",data.new[k][sample])
+    el("caption").textContent="Обе версии TerraVita получили одинаковое семя. "+
+      (ref?"Ванильное дерево получено штатным генератором для сравнения. ":"")+
+      "Для осмотра ствола скройте листву. Все деревья в ряду показаны в одном масштабе."
+  } else {
+    el("sample").textContent=(sample+1)+" / 3"
+    card(k,"Обычный экземпляр",data.new[k][0])
+    card(k,"Редкий экземпляр",data.new[k][data.normal+sample])
+    el("caption").textContent="Верхний хвост распределения дал "+fmt(data.giants,0)+" из "+fmt(data.n,0)+
+      " дубов. Три редких семени отобраны отдельно и исключены из расчёта средних. Ограничение в 12 блоков действует и для самых крупных дубов."
+  }
+  draw()
+}
+function step(delta) {
+  const n=mode==="rare"?3:16
+  change(mode,(sample+delta+n)%n)
+}
+for(let i=0;i<7;i++) {
+  const button=add("button",el("bars"))
+  add("b",button,String(i+6))
+  add("span",button,fmt(100*data.counts[i]/data.n,2)+"%")
+  add("i",button).style.width=100*data.counts[i]/data.counts[0]+"%"
+  button.onclick=()=>{diameter=i+6;change("oaks")}
+}
+for(const [k,label] of Object.entries(names)) {
+  add("option",el("kind"),label).value=k
+  const line=add("tr",el("results"))
+  add("button",add("td",line),label).onclick=()=>{
+    el("kind").value=k
+    change("species")
+    window.scrollTo(0,0)
+  }
+  const r=data.means[k], ref=data.means[vanilla(k)]
+  for(const n of [ref?.new,r.old,r.new,r.height,r.wood,r.leaves]) add("td",line,n==null?"—":fmt(n))
+}
+el("basis").textContent="Ширина — средний размах по двум осям для "+data.matched+
+  " пар деревьев каждой породы. Высота и число блоков усреднены по "+data.normal+
+  " деревьям версии 2.1.1. Нажмите на название породы, чтобы сравнить образцы."
+for(const id of ["shore","oaks","species","rare"])el(id).onclick=()=>change(id)
+if(data.screenshots) {
+  const shots={
+    "day-38":["Лето","День 38. В центре тёмный дуб шириной шесть блоков, справа берёза."],
+    "day-62":["Середина осени","День 62. Листья опадают постепенно, становятся видны боковые ветви."],
+    "day-71":["До снега","День 71. Лиственные деревья уже голые. На земле и уступах виден опад."],
+    "day-75":["Зима","День 75. Снег лежит на обнажённых ветвях. Первый снег на берегу появился на 73-й день."],
+    "day-11":["Весна","День 11 следующего года. После оттепели раскрываются почки."],
+    oak:["Дуб","Слева направо видны кроны шириной 6, 9 и 12 блоков с основаниями 1×1, 2×2 и 3×3."],
+    bare:["Листопад","Те же дубы после опадения листвы. Видны основания стволов, развилки и листовой опад."],
+    spring:["Восстановление","Те же деревья после весеннего восстановления. Листья вернулись в сохранённые позиции."],
+    young:["Молодые","Те же дубы после шести шагов роста. Крупному дереву нужно больше времени, чтобы нарастить ствол."],
+    dark:["Тёмный дуб","Диаметры 6, 9 и 12 блоков. У самого маленького тёмного дуба основание 2×2."],
+    autumnal:["Осенний дуб","Осенние дубы из No Man’s Land с кронами 6, 9 и 12 блоков."],
+    conifers:["Другие породы","Слева направо растут берёза, ель и кедр."],
+    rare:["Гигант","Справа вырос редкий дуб из 578 блоков. Его крона занимает те же 12 блоков в ширину."]
+  }
+  for(const [key,info] of Object.entries(shots)) {
+    if(!data.screenshots[key])continue
+    const button=add("button",el("shotButtons"),info[0])
+    const img=add("img",el("photos"))
+    img.alt=info[1]
+    img.src=data.screenshots[key]
+    button.onclick=()=>{
+      for(const b of el("shotButtons").children)b.setAttribute("aria-pressed",b===button)
+      for(const photo of el("photos").children)photo.hidden=photo!==img
+      el("photoCaption").textContent=img.alt
+      el("photoSource").textContent=key.startsWith("day-")?
+        "Копия Living Forest · Serene Seasons ×256 · дневное освещение зафиксировано для сравнения.":
+        "Отдельный стенд Minecraft 1.21.1 · рост и восстановление кроны при одинаковом летнем освещении."
+    }
+  }
+  el("shotButtons").firstElementChild.click()
+  el("game").hidden=false
+  el("game").onclick=()=>change("game")
+}
+el("kind").onchange=()=>change(mode,sample)
+el("prev").onclick=()=>step(-1)
+el("next").onclick=()=>step(1)
+el("bare").onchange=el("view").onchange=draw
+el("angle").onclick=()=>rotate(1)
+window.addEventListener("resize",draw)
+change("shore")
+</script>
+</body>
+</html>

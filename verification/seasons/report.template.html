@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Год в Living Forest · TerraVita 2.0.1</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f1f5ea;--muted:#bbc6bc;--line:#34443c;--bg:#111914;--accent:#b8dc81}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1176px,94%);margin:auto;padding:22px 0 48px}
+header,.row,.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{letter-spacing:.13em;font-size:12px;color:var(--accent);font-weight:750}
+h1{font:500 clamp(32px,4.4vw,53px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:12px 0 20px}
+h2{font:500 29px/1.15 Georgia,serif;margin:14px 0 8px}
+small,.caption,p{color:var(--muted)}
+p{margin:7px 0 14px}
+.caption{font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,2.38fr) minmax(260px,1fr);gap:28px;align-items:start}
+img{display:block;width:100%;height:auto;border-radius:7px;image-rendering:auto}
+figure{margin:0}
+figcaption{margin-top:9px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px;border-block:1px solid var(--line);padding-block:14px}
+strong{font-variant-numeric:tabular-nums}
+.stats strong{display:block;font:500 29px/1.25 Georgia,serif;color:var(--accent)}
+.stats div{font-size:14px;color:var(--muted)}
+button{cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit;min-height:38px;padding:4px 12px}
+button:hover,button:focus-visible{outline:1px solid var(--ink)}
+button[aria-pressed=true]{border-color:var(--ink);background:#25342c}
+#months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0}
+#months button{font-size:13px;padding:5px 6px;font-variant-numeric:tabular-nums}
+.swatch{height:14px;display:block;border-radius:2px;margin-bottom:4px}
+code{color:var(--ink)}
+.caption strong{font-weight:500;color:var(--ink)}
+#name{border-left:4px solid var(--season);padding-left:12px}
+.legend{font-size:13px;margin-top:11px;line-height:1.6}
+@media(max-width:840px){.layout{grid-template-columns:1fr;gap:10px}#months{grid-template-columns:repeat(6,1fr)}header{flex-wrap:wrap}.stats{gap:12px}.stats strong{font-size:24px}}
+@media(max-width:510px){#months{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:1fr}.stats strong{display:inline-block;min-width:98px}header small{font-size:12px}.brand{font-size:11px}main{padding-top:15px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">TERRAVITA &nbsp; 2.0.1</div><small>Serene Seasons &nbsp;·&nbsp; ×256 &nbsp;·&nbsp; 96 дней</small></header>
+<h1>Год в Living Forest</h1>
+<div class="layout">
+<figure>
+<img id="scene" width="1056" height="594" alt="Скриншот тестового мира">
+<figcaption class="caption">Одна точка наблюдения в отдельном мире с сидом <strong>875415</strong>. <span id="detail"></span></figcaption>
+</figure>
+<aside>
+<div class="row"><button id="prev" aria-label="Предыдущая фаза">←</button><small id="index"></small><button id="next" aria-label="Следующая фаза">→</button></div>
+<h2 id="name" aria-live="polite"></h2>
+<div class="caption" id="days"></div>
+<nav id="months" aria-label="Дни года и цвет листвы"></nav>
+<div class="caption">Листва в биоме «Лес» &nbsp; <code id="rgb"></code></div>
+<p class="legend">Цвета взяты из клиентского расчёта Serene Seasons. На снимке оттенок зависит ещё и от породы дерева, биома, освещения и погоды.</p>
+<div class="caption">Выберите дни или нажмите ← и →.</div>
+</aside>
+</div>
+<section class="stats" aria-label="Результаты проверки">
+<div><strong>12 → 0</strong>перезапусков Sodium на 12 сменах фаз</div>
+<div><strong>3 247</strong>показаний клиента совпали с отметками сервера</div>
+<div><strong>до 3</strong>серверных тиков задержки в этом прогоне</div>
+</section>
+<p class="legend">Minecraft 1.21.1 · NeoForge 21.1.262 · Serene Seasons 10.1.0.3 · Serene Seasons Plus 5.2.4.1 · Sodium 0.8.15. В контрольном прогоне при каждой смене фазы останавливались потоки отрисовки чанков. В версии 2.0.1 клиент обновляет секции с растительностью от камеры к периферии. Проверка учитывает остановки в пределах двух секунд от перехода и исключает вход в мир и выход из него. В обоих прогонах различались все 12 оттенков.</p>
+</main>
+<script>
+const phases=__PHASES__
+const byId=id=>document.getElementById(id)
+let current=7
+function show(i) {
+  current=(i+phases.length)%phases.length
+  const p=phases[current]
+  byId("detail").textContent=current===0?"Ранняя весна снята после зимы, когда ещё тает снег.":"Точный день показан над панелью предметов."
+  byId("name").textContent=p.name
+  byId("name").style.setProperty("--season",p.color)
+  byId("index").textContent="Фаза "+(current+1)+" из 12"
+  byId("days").textContent="Дни "+(current*8+1)+"–"+(current*8+8)+" · "+p.phase
+  byId("rgb").textContent=p.color.toUpperCase()
+  byId("scene").alt=p.name+" в Living Forest"
+  byId("scene").src=p.image
+  Array.from(byId("months").children).forEach((b,j)=>b.setAttribute("aria-pressed",String(current===j)))
+}
+phases.forEach((p,i)=>{
+  const b=document.createElement("button")
+  const bar=document.createElement("span")
+  bar.className="swatch"
+  bar.style.backgroundColor=p.color
+  b.title=p.name
+  b.setAttribute("aria-label",p.name)
+  b.append(bar,String(i*8+1)+"–"+(i*8+8))
+  b.onclick=()=>show(i)
+  byId("months").append(b)
+})
+byId("prev").onclick=()=>show(current-1)
+byId("next").onclick=()=>show(current+1)
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey) return
+  if(e.key==="ArrowLeft" || e.key==="ArrowRight") {
+    e.preventDefault()
+    show(current+(e.key==="ArrowLeft"?-1:1))
+    if(document.activeElement.parentElement===byId("months")) byId("months").children[current].focus()
+  }
+})
+show(current)
+</script>
+</body>
+</html>

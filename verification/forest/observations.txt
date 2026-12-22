@@ -1,0 +1,84 @@
+
+releaseBase
+[TerraVita] enabled=true beesOnly=false
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=217] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=217]
+TREE_CHECK species=11 creative=12 forms=33
+ECO_PASS checks=2377 nml=false
+chunks=121 peak=121 visits=779 flowSamples=0 speed=1 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=20 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=82 p95=1062
+48 м · деревья 172 (природные 172), древесина 1179, листва 9345, опад 0 · за сеанс по миру прирост 1008, в т. ч. ветви 688, опало 1044, восстановлено 1043, перегнило 1
+Sprint completed with 711 ticks per second, or 1.41 ms per tick
+48 м · деревья 173 (природные 172), древесина 5343, листва 24250, опад 0 · за сеанс по миру прирост 13419, в т. ч. ветви 10488, опало 1044, восстановлено 1043, перегнило 1
+chunks=121 peak=121 visits=129436 flowSamples=1175 speed=256 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SUMMER released=1006 steps=19 settled=125 sprouted=359 lost=386 tick_us p50=1106 p95=1681
+METER serverTick=4396 loaded=1089 heapMiB=361 p50_us=1523 p95_us=3215
+
+releaseFull
+[TerraVita] enabled=true beesOnly=true
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=215] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=215]
+TREE_CHECK species=19 creative=20 forms=57
+ECO_PASS checks=4117 nml=true
+chunks=121 peak=121 visits=72 flowSamples=0 speed=1 beesOnly=true blocked=4 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=19 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=56 p95=675
+48 м · деревья 3 (природные 3), древесина 25, листва 196, опад 0 · за сеанс по миру прирост 1800, в т. ч. ветви 1206, опало 1820, восстановлено 1819, перегнило 1
+Serene Seasons EARLY_SPRING 6000/2304000
+Sprint completed with 1783 ticks per second, or 0.56 ms per tick
+48 м · деревья 5 (природные 3), древесина 221, листва 1000, опад 30 · за сеанс по миру прирост 3662, в т. ч. ветви 2579, опало 3456, восстановлено 3345, перегнило 2
+Serene Seasons MID_SPRING 274800/2304000
+chunks=121 peak=121 visits=179154 flowSamples=561 speed=256 beesOnly=true blocked=4 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=882 steps=19 settled=1 sprouted=502 lost=300 tick_us p50=612 p95=880
+METER serverTick=10509 loaded=1089 heapMiB=429 p50_us=782 p95_us=1184
+
+checkFullC
+[TerraVita] enabled=true beesOnly=true
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=217] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=217]
+TREE_CHECK species=19 creative=20 forms=57
+ECO_PASS checks=4118 nml=true
+chunks=121 peak=121 visits=73 flowSamples=0 speed=1 beesOnly=true blocked=4 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=19 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=65 p95=550
+48 м · деревья 1 (природные 1), древесина 6, листва 95, опад 0 · за сеанс по миру прирост 1800, в т. ч. ветви 1209, опало 1782, восстановлено 1781, перегнило 1
+Serene Seasons EARLY_SPRING 6000/2304000
+Serene Seasons EARLY_SPRING 6000/2304000
+Gamerule doSeasonCycle is now set to: false
+Serene Seasons EARLY_WINTER 1728000/2304000
+Sprint completed with 1753 ticks per second, or 0.57 ms per tick
+Serene Seasons EARLY_WINTER 1728000/2304000
+Gamerule doSeasonCycle is now set to: true
+Serene Seasons EARLY_SPRING 0/2304000
+Sprint completed with 1273 ticks per second, or 0.79 ms per tick
+Serene Seasons MID_SPRING 281600/2304000
+48 м · деревья 2 (природные 1), древесина 26, листва 176, опад 0 · за сеанс по миру прирост 2577, в т. ч. ветви 1754, опало 1784, восстановлено 1783, перегнило 1
+METER serverTick=2336 loaded=1089 heapMiB=629 p50_us=1095 p95_us=2874
+
+migration
+[TerraVita] enabled=true beesOnly=false
+chunks=172 peak=49 visits=325 flowSamples=0 speed=1 beesOnly=false blocked=0 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=SUMMER released=6 steps=0 settled=0 sprouted=0 lost=0 tick_us p50=53 p95=1543
+Serene Seasons LATE_SUMMER 991637/2304000
+Sprint completed with 1780 ticks per second, or 0.56 ms per tick
+48 м · деревья 66 (природные 59), древесина 443, листва 4437, опад 0 · за сеанс по миру прирост 7, в т. ч. ветви 0, опало 0, восстановлено 0, перегнило 0
+chunks=218 peak=218 visits=11356 flowSamples=27 speed=1 beesOnly=false blocked=0 eroded=0 transported=0 deposited=0 paused=false claimsLock=false season=SUMMER released=13 steps=0 settled=0 sprouted=7 lost=0 tick_us p50=43 p95=254
+[TerraVita] enabled=true beesOnly=false
+48 м · деревья 66 (природные 59), древесина 443, листва 4437, опад 0 · за сеанс по миру прирост 0, в т. ч. ветви 0, опало 0, восстановлено 0, перегнило 0
+Sprint completed with 1656 ticks per second, or 0.60 ms per tick
+
+Living Forest. First 12000 server ticks.
+[TerraVita] enabled=true beesOnly=true
+[TerraVita] Test mode speed=256 hud=true
+[TerraVita] Founder nest 534, 104, 551 flowers=12
+TV_TRIAL creative=true tab=69 registered=20 hidden=0 missing_models=0
+TV_TRIAL tick=100 online=1 bees=4 otherMobs=0 seed=875415
+TV_TRIAL tick=200 online=1 bees=4 otherMobs=0 seed=875415
+TV_TRIAL tick=300 online=1 bees=6 otherMobs=0 seed=875415
+TV_TRIAL tick=400 online=1 bees=6 otherMobs=0 seed=875415
+TV_TRIAL tick=500 online=1 bees=6 otherMobs=0 seed=875415
+TV_TRIAL tick=600 online=1 bees=8 otherMobs=0 seed=875415
+TV_TRIAL tick=700 online=1 bees=5 otherMobs=0 seed=875415
+TV_TRIAL tick=800 online=1 bees=6 otherMobs=0 seed=875415
+TV_TRIAL tick=900 online=1 bees=6 otherMobs=0 seed=875415
+TV_TRIAL tick=1000 online=1 bees=6 otherMobs=0 seed=875415
+TV_TRIAL tick=1100 online=1 bees=3 otherMobs=0 seed=875415
+TV_TRIAL tick=1200 online=1 bees=3 otherMobs=0 seed=875415
+TV_TRIAL tick=2400 online=1 bees=3 otherMobs=0 seed=875415
+TV_TRIAL tick=3600 online=1 bees=7 otherMobs=0 seed=875415
+TV_TRIAL tick=4800 online=1 bees=2 otherMobs=0 seed=875415
+TV_TRIAL tick=6000 online=1 bees=3 otherMobs=0 seed=875415
+TV_TRIAL tick=7200 online=1 bees=3 otherMobs=0 seed=875415
+TV_TRIAL tick=8400 online=1 bees=2 otherMobs=0 seed=875415
+TV_TRIAL tick=9600 online=1 bees=6 otherMobs=0 seed=875415
+TV_TRIAL tick=10800 online=1 bees=2 otherMobs=0 seed=875415
+TV_TRIAL tick=12000 online=1 bees=2 otherMobs=0 seed=875415

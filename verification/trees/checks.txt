@@ -1,0 +1,67 @@
+7d1723813257a9b7124f0d480df588a1054dbee34cc6de612dd46c0f229634d5  terravita-2.1.0.jar
+7c8e0810c8f4170a65cc949a0d20c240ce004e219ff134d2b761dfe6125c0ec1  terravita-2.1.0-api.jar
+
+base
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=215] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=215]
+TREE_CHECK species=11 creative=12 forms=33
+ECO_PASS checks=2420 nml=false
+
+full
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=137] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=137]
+TREE_CHECK species=19 creative=20 forms=57
+ECO_PASS checks=4172 nml=true
+SNOW_CALENDAR biomes=77 natural=[minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:snowy_slopes, minecraft:stony_peaks] phases=12 edges=2 heights=3
+SEASON_PASS ticks=9260 phases=12 checks=48287 period=2304000
+
+before
+TREES_BEGIN groups=26 samples=128
+TREES_PASS trees=3328
+
+after
+TREES_BEGIN groups=26 samples=600
+TREES_PASS trees=15657 replays=11457
+
+grove
+GROVE OAK diameter=6 base=1 wood=6 leaves=41 cap=97
+GROVE OAK diameter=9 base=2 wood=6 leaves=7 cap=233
+GROVE OAK diameter=12 base=3 wood=6 leaves=5 cap=368
+GROVE OAK diameter=6 base=1 wood=11 leaves=86 cap=97
+GROVE OAK diameter=9 base=2 wood=36 leaves=197 cap=233
+GROVE OAK diameter=12 base=3 wood=74 leaves=294 cap=368
+GROVE DARK_OAK diameter=6 base=2 wood=25 leaves=94 cap=119
+GROVE DARK_OAK diameter=9 base=2 wood=41 leaves=247 cap=288
+GROVE DARK_OAK diameter=12 base=3 wood=76 leaves=377 cap=453
+GROVE AUTUMNAL_OAK diameter=6 base=1 wood=11 leaves=88 cap=99
+GROVE AUTUMNAL_OAK diameter=9 base=2 wood=40 leaves=199 cap=239
+GROVE AUTUMNAL_OAK diameter=12 base=3 wood=79 leaves=298 cap=377
+GROVE BIRCH diameter=5 base=1 wood=7 leaves=44 cap=51
+GROVE SPRUCE diameter=5 base=1 wood=17 leaves=98 cap=115
+GROVE CEDAR diameter=8 base=1 wood=33 leaves=242 cap=275
+GROVE OAK diameter=6 base=1 wood=11 leaves=86 cap=97
+GROVE OAK diameter=9 base=2 wood=36 leaves=197 cap=233
+GROVE OAK diameter=12 base=3 wood=142 leaves=436 cap=578
+GROVE_DONE shots=8
+
+client
+Test mode speed=256 hud=true
+TV_SYNC phase=LATE_AUTUMN day=71 cycle=1686272 forest=da7135 palette=1 phases=1 weather=RAIN raining=false
+TV_TRIAL creative=true tab=69 registered=20 hidden=0 missing_models=0
+TV_SYNC phase=EARLY_WINTER day=73 cycle=1728512 forest=da9065 palette=2 phases=2 weather=SNOW raining=false
+TV_SYNC phase=MID_WINTER day=81 cycle=1920000 forest=daa282 palette=3 phases=3 weather=SNOW raining=true
+TV_SYNC phase=LATE_WINTER day=89 cycle=2112256 forest=a49763 palette=4 phases=4 weather=SNOW raining=false
+TV_SYNC phase=EARLY_SPRING day=1 cycle=0 forest=759e54 palette=5 phases=5 weather=RAIN raining=true
+TV_SYNC phase=MID_SPRING day=9 cycle=192768 forest=4ea259 palette=6 phases=6 weather=RAIN raining=true
+TV_SYNC phase=LATE_SPRING day=17 cycle=384768 forest=5ea051 palette=7 phases=7 weather=RAIN raining=false
+TV_SYNC phase=EARLY_SUMMER day=25 cycle=576256 forest=6e9e48 palette=8 phases=8 weather=RAIN raining=false
+TV_SYNC phase=MID_SUMMER day=33 cycle=768256 forest=7f9c41 palette=9 phases=9 weather=RAIN raining=false
+TV_SYNC phase=LATE_SUMMER day=41 cycle=960256 forest=9e8330 palette=10 phases=10 weather=RAIN raining=false
+TV_SYNC phase=EARLY_AUTUMN day=49 cycle=1152256 forest=c36b20 palette=11 phases=11 weather=RAIN raining=false
+TV_SYNC phase=MID_AUTUMN day=57 cycle=1344256 forest=ee5310 palette=12 phases=12 weather=RAIN raining=false
+TV_SYNC phase=LATE_AUTUMN day=65 cycle=1536000 forest=da7135 palette=12 phases=12 weather=RAIN raining=true
+TV_SYNC phase=EARLY_WINTER day=73 cycle=1728000 forest=da9065 palette=12 phases=12 weather=SNOW raining=false
+TV_SYNC DONE checks=3247 unmatched=0 phases=12 palette=12 maxAge=2
+All dimensions are saved
+
+NBT
+migrated 211 natural 0 new 149
+removed old wood 0 removed old leaves 0 at limit 110 grew wood 44

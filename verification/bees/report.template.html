@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraVita · Пчёлы и зимовка</title>
+<style>
+:root{font:16px/1.55 system-ui,Arial,sans-serif;color:#20332c;background:#f5f4ec;--teal:#09684d;--gold:#a34e10}
+*{box-sizing:border-box}body{margin:0}main{max-width:1050px;padding:34px 22px 64px;margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#52645a;font-size:.85rem}
+header{border-bottom:1px solid #cbd4c6;padding:0 0 17px}header b{color:var(--teal);text-transform:uppercase;font-weight:800;letter-spacing:.11em}
+h1,h2,p{margin:0}h1{font:600 clamp(2rem,4vw,3.2rem)/1.14 Georgia,serif;margin:30px 0 14px;color:#123d31}
+p{max-width:82ch}h2{font-size:1.23rem;line-height:1.35;margin-bottom:10px}
+.stats,.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stats{margin:26px 0}.stats>div{border-left:3px solid #dfad53;padding-left:16px;font-size:.89rem}
+strong{display:block;font-weight:650;font-size:1.95rem;letter-spacing:-.04em;color:var(--teal);line-height:1.45}
+section{border:1px solid #d6dcd2;border-radius:16px;padding:24px;margin:18px 0;background:#fffef9}
+.controls{grid-template-columns:1.05fr 1.2fr 1fr;margin-bottom:18px}
+label{font-size:.81rem;color:#415b50;font-weight:650}select{display:block;width:100%;font:500 .96rem system-ui;padding:10px 9px;margin:6px 0;border:1px solid #a6bcae;border-radius:7px;background:white;color:#133c2e}
+:focus-visible{outline:3px solid #d09120;outline-offset:3px}
+.legend{display:flex;gap:24px;flex-wrap:wrap;font-size:.87rem;font-weight:650}
+.now{color:var(--teal)}.before{color:var(--gold)}
+.legend span:before{content:"";display:inline-block;width:26px;border-top:3px solid;vertical-align:middle;margin-right:7px}
+.legend .before:before{border-style:dashed;border-width:3px 0 0}
+svg{display:block;width:100%;font-family:inherit;touch-action:pan-y}
+#note,#result{font-weight:600}#readout{font-variant-numeric:tabular-nums;min-height:25px;color:#25493b;margin:5px 0}
+small,.mini{font-size:.865rem;color:#52665c}small{display:block;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:.94rem;text-align:right;margin-top:15px}
+td,th{border-bottom:1px solid #e7e9e3;padding:9px 8px;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}th{color:#466156}td:last-child{color:var(--teal);font-weight:700}
+tr.active{background:#e9f3e7}
+button{color:#19533e;padding:0;background:none;border:none;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#aebfb0}
+button:hover{text-decoration-color:currentColor}footer{margin-top:26px}
+@media(max-width:680px){main{padding:20px 11px 42px}section{padding:16px 12px}.controls{grid-template-columns:1fr;gap:2px}.stats{gap:5px}.stats>div{padding-left:6px;font-size:.79rem}strong{font-size:1.42rem}.legend{gap:13px}td,th{padding:8px 4px;font-size:.85rem}header,footer{font-size:.76rem}}
+</style>
+<main>
+<header><b>TerraVita 2.0</b><span>Полевые испытания · Minecraft 1.21.1</span></header>
+<h1>Как пчёлы переживают зиму</h1>
+<p>В шести повторениях с каждой настройкой семьи начинали с двух пчёл. При сезонном цветении все 12 семей с новым питанием пережили четыре года. В контроле на тех же участках погибли все 12.</p>
+<div class="stats">
+<div><strong>20 → 40</strong>выживших семей из 42 на участках с кормом</div>
+<div><strong>3</strong>максимум пчёл в семье при замерах</div>
+<div><strong>32 из 32</strong>сезонных замера в лесу с живыми семьями</div>
+</div>
+<section>
+<h2>Изменения внутри семьи</h2>
+<div class="controls">
+<label>Участок<select id="site"></select></label>
+<label>Условия<select id="env"><option value="clear">×256 · ясный старт</option><option value="rain">×256 · дождливый старт</option><option value="normal">×1 · обычный календарь</option></select></label>
+<label>Показатель<select id="metric"><option value="1">Численность пчёл</option><option value="2">Запас корма</option></select></label>
+</div>
+<div class="legend"><span class="before">До настройки</span><span class="now">TerraVita 2.0</span></div>
+<svg id="chart" role="img" aria-label="Изменение по сезонам"></svg>
+<div id="readout"></div>
+<p id="result"></p><small id="note"></small>
+<small>Фон слева направо — весна, лето, осень и зима. Показаны средние значения по повторениям. Для просмотра замера переместите указатель вдоль графика.</small>
+</section>
+<section><h2>Сколько семей осталось к концу опыта</h2>
+<p class="mini" id="details"></p>
+<table><thead><tr><th>Участок</th><th>До настройки</th><th>TerraVita 2.0</th></tr></thead><tbody id="rows"></tbody></table>
+<small>Выберите название участка для просмотра графика. Семья засчитывается, если у неё осталась хотя бы одна пчела внутри гнезда или в полёте. Участки с нулём и двумя цветами служат проверкой голодания и исключены из показателя 42.</small>
+</section>
+<section><h2>Что изменилось</h2>
+<p>На каждую новую пчелу нужно шесть медоносов. Вместимость гнезда выросла с 60 до 132 порций, порог расплода — с 18 до 34. Осенью активность составляет 32 % летней. Зимой семья расходует 6 % обычной нормы и живёт за счёт запаса.</p>
+<small>Отбор по модели питания охватил 4 860 комбинаций. В независимом наборе из 864 испытаний с кормом четыре года пережили 796 семей против 268 в контроле. Это отдельный расчёт без полётов и потери деревьев. Графики выше построены по серверным замерам с настоящими пчёлами.</small></section>
+<section><h2>Естественный лес</h2>
+<p>На двух копиях одного участка 128 × 128 блоков семьи оставались в 32 из 32 сезонных замеров против 20 из 32 в контроле. За четыре года деревья успевали смениться. Старое гнездо погибало вместе с деревом, новые семьи занимали молодые здоровые деревья.</p>
+<small>Участок начинал со 127 деревьев без пчёл. Замер показывает присутствие хотя бы одной семьи на участке. Поколения семей могут сменяться. Результаты относятся к проверенному сиду и настройкам календаря.</small>
+</section>
+<footer><b>TerraVita · Живой лес</b><span>Serene Seasons · 96 расчётных суток в году</span></footer>
+</main>
+<script>
+const data=/*TIME_SERIES*/,results=/*SURVIVORS*/;
+const sites={bare:"Без цветов",two:"2 цветка",four:"4 цветка",six:"6 цветов",eight:"8 цветов",twelve:"12 цветов",twenty:"20 цветов",springSummer:"Весна и лето",pulse:"Переменный корм"};
+const id=s=>document.getElementById(s),fmt=v=>v.toLocaleString("ru-RU",{maximumFractionDigits:2});
+const sel=id("site"),env=id("env"),metric=id("metric"),chart=id("chart");
+for (const [key,name] of Object.entries(sites)) sel.add(new Option(name,key));
+sel.value="springSummer";
+function update(){
+ const site=sel.value,key=env.value+"."+site,n=env.value=="normal"?1:4,dim=Number(metric.value),max=dim===1?3:140;
+ const a=data[key+".control"],b=data[key+".selected"],res=results[key],width=Math.max(300,chart.clientWidth),height=width<600?225:265;
+ const left=38,right=width-10,top=20,bottom=height-38,x=v=>left+v*(right-left),y=v=>bottom-v*(bottom-top)/max;
+ chart.setAttribute("viewBox","0 0 "+width+" "+height);
+ let svg="";
+ for(let i=0;i<4*n;i++)svg+='<rect x="'+x(i/(4*n))+'" y="'+top+'" width="'+((right-left)/(4*n))+'" height="'+(bottom-top)+'" fill="'+["#edf5df","#f8f2d2","#f5e5d9","#e2edf3"][i%4]+'"/>';
+ for(const v of (dim===1?[0,1,2,3]:[0,35,70,105,140]))svg+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="#cbd6ca"/><text x="'+(left-6)+'" y="'+(y(v)+4)+'" fill="#455d54" text-anchor="end" font-size="12">'+v+'</text>';
+ for(let i=0;i<4;i++)svg+='<text x="'+x((i+.5)/4)+'" y="'+(bottom+22)+'" fill="#455d54" text-anchor="middle" font-size="12">'+(n==4?'Год '+(i+1):["Весна","Лето","Осень","Зима"][i])+'</text>';
+ for(const rows of [b,a])svg+='<polyline points="'+rows.map(row=>x(row[0])+','+y(row[dim])).join(" ")+'" fill="none" stroke="'+(rows===a?'#a34e10':'#09684d')+'" stroke-width="'+(rows===a?'2.4':'3')+'" stroke-dasharray="'+(rows===a?'6 4':'none')+'" stroke-linejoin="round"/>';
+ chart.innerHTML=svg+'<path id="mark" stroke="#31453c" stroke-width="1"/>';
+ const read=i=>{let px=x(a[i][0]);id("mark").setAttribute("d","M"+px+" "+top+"V"+bottom);id("readout").textContent="Сутки "+fmt(a[i][0]*n*96)+"  ·  до настройки "+fmt(a[i][dim])+"  ·  после "+fmt(b[i][dim]);};
+ chart.onpointermove=e=>{const f=(e.clientX-chart.getBoundingClientRect().left-left)/(right-left);let closest=0;for(let i=1;i<a.length;i++)if(Math.abs(f-a[i][0])<Math.abs(f-a[closest][0]))closest=i;read(closest)};
+ chart.onpointerleave=()=>read(a.length-1); read(a.length-1);
+ id("note").textContent=site=="springSummer"?"12 цветов весной и летом. Осенью и зимой корм отсутствует.":site=="pulse"?"Весной 8 цветов, летом 16, осенью 4. Зимой сбор прекращается.":"Количество цветов постоянно. Зимой сбор прекращается.";
+ id("result").textContent="Выжившие семьи   "+res[0]+" из "+res[1]+"  →  "+res[2]+" из "+res[3]+".";
+ id("details").textContent=n==1?"Один год при ×1, один запуск на вариант. Один дождливый день каждые 12 суток.":"Четыре года при ×256. "+(env.value=="clear"?"По четыре запуска с ясным стартом.":"По два запуска с затяжным дождём в начале.")+" Со второго года каждую весну идёт дождь.";
+ id("rows").innerHTML=Object.entries(sites).map(([k,v])=>{const r=results[env.value+"."+k];return '<tr class="'+(k===site?'active':'')+'"><td><button data-kind="'+k+'">'+v+'</button></td><td>'+r[0]+' из '+r[1]+'</td><td>'+r[2]+' из '+r[3]+'</td></tr>'}).join("");
+}
+id("rows").onclick=e=>{if(e.target.dataset.kind){sel.value=e.target.dataset.kind;update();sel.focus()}};
+for(const s of [env,sel,metric])s.onchange=update;
+window.addEventListener("resize",update);update();
+</script></html>

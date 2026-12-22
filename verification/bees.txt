@@ -1,0 +1,40 @@
+[bee3base]
+[TerraVita] enabled=true beesOnly=false
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=155] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=155]
+ECO_PASS checks=143 nml=false
+chunks=121 peak=121 visits=0 flowSamples=0 speed=1 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=ANY released=20 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=52 p95=153
+[TerraVita] ×256 HUD=true  +38.40 сут.  всходы 1401  рост 2045 (деревья 14)  гибель 1075  sedge всход @ -23, 68, 11
+Sprint completed with 1127 ticks per second, or 0.89 ms per tick
+chunks=121 peak=121 visits=69202 flowSamples=8828 speed=256 beesOnly=false blocked=0 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SUMMER released=3825 steps=19 settled=620 sprouted=1761 lost=1446 tick_us p50=975 p95=1198
+[bee3full]
+[TerraVita] enabled=true beesOnly=true
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=153] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=153]
+ECO_PASS checks=179 nml=true
+chunks=121 peak=121 visits=0 flowSamples=0 speed=1 beesOnly=true blocked=4 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SPRING released=19 steps=19 settled=1 sprouted=1 lost=1 tick_us p50=51 p95=120
+[TerraVita] ×256 HUD=true  +38.40 сут.  всходы 439  рост 780 (деревья 29)  гибель 227  sprouts рост @ -1, 250, -9
+Sprint completed with 1412 ticks per second, or 0.71 ms per tick
+chunks=121 peak=121 visits=66633 flowSamples=229 speed=256 beesOnly=true blocked=4 eroded=1 transported=1 deposited=1 paused=false claimsLock=false season=SUMMER released=695 steps=19 settled=1 sprouted=337 lost=206 tick_us p50=591 p95=882
+
+[Bee Valley, pre-update save, radius 48]
+sphere48 flying 14 nests 7 inside 12
+
+[Bee Valley, client 1.2.0, all loaded flying bees and local counts]
+TV_TRIAL resuming existing world TerraVita - Bee Valley
+[TerraVita] enabled=true beesOnly=true
+[TerraVita] Test mode speed=256 hud=true
+[TerraVita] 48 м · в полёте 4, в гнёздах TerraVita 5, гнёзд 3 · за сеанс по миру потеряно гнёзд с деревом 52, от голода 0, убыль пчёл от нехватки корма и тесноты 75, без дома 0
+TV_TRIAL tick=100 online=1 bees=531 otherMobs=0
+[TerraVita] 48 м · в полёте 1, в гнёздах TerraVita 3, гнёзд 3 · за сеанс по миру потеряно гнёзд с деревом 74, от голода 0, убыль пчёл от нехватки корма и тесноты 151, без дома 0
+TV_TRIAL tick=200 online=1 bees=729 otherMobs=0
+[TerraVita] 48 м · в полёте 2, в гнёздах TerraVita 1, гнёзд 2 · за сеанс по миру потеряно гнёзд с деревом 88, от голода 2, убыль пчёл от нехватки корма и тесноты 256, без дома 0
+TV_TRIAL tick=300 online=1 bees=959 otherMobs=0
+TV_TRIAL tick=400 online=1 bees=949 otherMobs=0
+TV_TRIAL tick=500 online=1 bees=905 otherMobs=0
+TV_TRIAL tick=600 online=1 bees=846 otherMobs=0
+TV_TRIAL tick=700 online=1 bees=762 otherMobs=0
+TV_TRIAL tick=800 online=1 bees=677 otherMobs=0
+TV_TRIAL tick=900 online=1 bees=637 otherMobs=0
+TV_TRIAL tick=1000 online=1 bees=635 otherMobs=0
+TV_TRIAL tick=1100 online=1 bees=644 otherMobs=0
+[TerraVita] 48 м · в полёте 1, в гнёздах TerraVita 1, гнёзд 2 · за сеанс по миру потеряно гнёзд с деревом 96, от голода 22, убыль пчёл от нехватки корма и тесноты 932, без дома 0
+TV_TRIAL tick=1200 online=1 bees=646 otherMobs=0

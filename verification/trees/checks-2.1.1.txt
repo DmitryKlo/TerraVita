@@ -1,0 +1,14 @@
+testCoastAutumnB 9606 ticks, TV_SYNC DONE checks=3247 unmatched=0 phases=12 palette=12 maxAge=2
+testLiveLeafFinal 9604 ticks, TV_SYNC DONE checks=3246 unmatched=0 phases=12 palette=12 maxAge=2
+leafBaseFinal
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=216] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=216]
+TREE_CHECK species=11 creative=12 forms=33
+ECO_PASS checks=2474 nml=false
+leafFullA
+CROP_PASS SoilSample[quality=0.378727, moisture=0.29119998, nutrients=0.63, organicMatter=0.46, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=132] -> SoilSample[quality=0.661132, moisture=0.49119997, nutrients=0.83, organicMatter=0.56, pH=6.5, drainage=0.54, flooded=false, heightAboveWater=2147483647, gameTick=132]
+TREE_CHECK species=19 creative=20 forms=57
+ECO_PASS checks=4256 nml=true
+SNOW_CALENDAR biomes=77 natural=[minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:snowy_slopes, minecraft:stony_peaks] phases=12 edges=2 heights=3
+SEASON_PASS ticks=9260 phases=12 checks=48289 period=2304000
+treeBenchLeafC
+TREES_PASS trees=15657 replays=11457

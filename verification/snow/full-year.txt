@@ -1,0 +1,34 @@
+TV_SYNC phase=EARLY_SPRING day=1 cycle=3328 forest=759e54 palette=1 phases=1 weather=RAIN raining=false
+TV_TRIAL creative=true tab=69 registered=20 hidden=0 missing_models=0
+TV_SNOW volume=EARLY_SPRING chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=MID_SPRING day=9 cycle=192512 forest=4ea259 palette=2 phases=2 weather=RAIN raining=false
+TV_SNOW volume=MID_SPRING chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=LATE_SPRING day=17 cycle=384512 forest=5ea051 palette=3 phases=3 weather=RAIN raining=false
+TV_SNOW volume=LATE_SPRING chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=EARLY_SUMMER day=25 cycle=576512 forest=6e9e48 palette=4 phases=4 weather=RAIN raining=false
+TV_SNOW volume=EARLY_SUMMER chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=MID_SUMMER day=33 cycle=768512 forest=7f9c41 palette=5 phases=5 weather=RAIN raining=false
+TV_SNOW volume=MID_SUMMER chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=LATE_SUMMER day=41 cycle=960512 forest=9e8330 palette=6 phases=6 weather=RAIN raining=true
+TV_SNOW volume=LATE_SUMMER chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=EARLY_AUTUMN day=49 cycle=1152512 forest=c36b20 palette=7 phases=7 weather=RAIN raining=true
+TV_SNOW volume=EARLY_AUTUMN chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=MID_AUTUMN day=57 cycle=1344512 forest=ee5310 palette=8 phases=8 weather=RAIN raining=false
+TV_SNOW volume=MID_AUTUMN chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=LATE_AUTUMN day=65 cycle=1536256 forest=da7135 palette=9 phases=9 weather=RAIN raining=false
+TV_SNOW volume=LATE_AUTUMN chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=0
+TV_SYNC phase=EARLY_WINTER day=73 cycle=1728512 forest=da9065 palette=10 phases=10 weather=SNOW raining=false
+TV_SNOW volume=EARLY_WINTER chunks=49 ordinary=6632 hidden=0 coast=166 mountain=0 iceberg=2
+TV_SYNC phase=MID_WINTER day=81 cycle=1920512 forest=daa282 palette=11 phases=11 weather=SNOW raining=false
+TV_SNOW volume=MID_WINTER chunks=49 ordinary=5700 hidden=0 coast=123 mountain=0 iceberg=2
+TV_SYNC phase=LATE_WINTER day=89 cycle=2112512 forest=a49763 palette=12 phases=12 weather=SNOW raining=true
+TV_SNOW volume=LATE_WINTER chunks=49 ordinary=5603 hidden=0 coast=121 mountain=0 iceberg=2
+TV_SYNC phase=EARLY_SPRING day=1 cycle=256 forest=759e54 palette=12 phases=12 weather=RAIN raining=true
+TV_SNOW volume=EARLY_SPRING chunks=49 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=2
+TV_SYNC DONE checks=3247 unmatched=0 phases=12 palette=12 maxAge=2
+Reloading ResourceManager during first 100 client checks = 0
+Reloading ResourceManager during after warmup over 12 sub-season transitions = 0
+Stopping worker threads during first 100 client checks = 1
+Stopping worker threads during after warmup over 12 sub-season transitions = 0
+TV_SWITCH installed=true checks=175 errors=0
+TV_SWITCH installed=false checks=175 errors=0

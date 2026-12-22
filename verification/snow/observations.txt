@@ -1,0 +1,45 @@
+TV_SNOW start phase=9 radius=10 biome=minecraft:stony_shore
+TV_SNOW frame=autumn phase=LATE_AUTUMN t=6650 type=RAIN strength=0.0
+TV_SNOW t=-90 phase=LATE_AUTUMN day=72 rain=false r1=[0, 1142, 0, 2275] r3=[0, 4312, 24, 11095] view=[0, 41258, 357, 102768] firstRain=-1
+TV_SNOW t=-1 phase=LATE_AUTUMN day=72 rain=false r1=[0, 1113, 0, 2275] r3=[0, 4284, 24, 11095] view=[0, 41185, 357, 102768] firstRain=-1
+TV_SNOW volume=LATE_AUTUMN chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=357
+TV_SNOW t=0 phase=EARLY_WINTER day=73 rain=false r1=[228, 885, 0, 2275] r3=[228, 4054, 24, 11095] view=[228, 40952, 357, 102768] firstRain=-1
+TV_SNOW t=2 phase=EARLY_WINTER day=73 rain=false r1=[994, 119, 0, 2275] r3=[994, 3286, 24, 11095] view=[994, 40176, 357, 102768] firstRain=-1
+TV_SNOW t=5 phase=EARLY_WINTER day=73 rain=false r1=[1099, 7, 0, 2275] r3=[2074, 2198, 24, 11095] view=[2074, 39084, 357, 102768] firstRain=-1
+TV_SNOW t=10 phase=EARLY_WINTER day=73 rain=false r1=[1094, 10, 0, 2275] r3=[3978, 290, 24, 11095] view=[3978, 37157, 357, 102768] firstRain=-1
+TV_SNOW t=20 phase=EARLY_WINTER day=73 rain=true r1=[1083, 19, 0, 2275] r3=[4225, 40, 24, 11095] view=[7533, 33576, 357, 102768] firstRain=20
+TV_SNOW t=40 phase=EARLY_WINTER day=73 rain=true r1=[1083, 15, 0, 2275] r3=[4221, 38, 97, 11095] view=[15185, 25897, 430, 102768] firstRain=20
+TV_SNOW t=60 phase=EARLY_WINTER day=73 rain=true r1=[1087, 10, 0, 2275] r3=[4226, 30, 140, 11095] view=[22831, 18232, 473, 102768] firstRain=20
+TV_SNOW frame=winter phase=EARLY_WINTER t=6810 type=SNOW strength=0.5999997
+TV_SNOW t=90 phase=EARLY_WINTER day=73 rain=true r1=[1083, 11, 0, 2275] r3=[4215, 25, 160, 11095] view=[33953, 7076, 493, 102768] firstRain=20
+TV_SNOW t=135 phase=EARLY_WINTER day=74 rain=true r1=[1088, 4, 0, 2275] r3=[4206, 27, 173, 11095] view=[40544, 426, 506, 102768] firstRain=20
+TV_SNOW t=190 phase=EARLY_WINTER day=75 rain=false r1=[1070, 17, 0, 2275] r3=[4169, 55, 174, 11095] view=[40202, 765, 507, 102768] firstRain=20
+TV_SNOW t=260 phase=EARLY_WINTER day=75 rain=true r1=[1073, 9, 0, 2275] r3=[4184, 23, 175, 11095] view=[39883, 1022, 508, 102768] firstRain=20
+TV_SNOW t=380 phase=EARLY_WINTER day=77 rain=true r1=[1051, 10, 0, 2275] r3=[4129, 21, 175, 11095] view=[39221, 1471, 508, 102768] firstRain=20
+TV_SNOW t=550 phase=EARLY_WINTER day=78 rain=false r1=[995, 8, 0, 2275] r3=[3998, 30, 175, 11095] view=[38283, 1974, 508, 102767] firstRain=20
+TV_SNOW t=740 phase=EARLY_WINTER day=80 rain=false r1=[926, 33, 0, 2275] r3=[3772, 108, 175, 11095] view=[37079, 2475, 508, 102766] firstRain=20
+TV_SNOW t=1450 phase=MID_WINTER day=88 rain=true r1=[893, 0, 0, 2275] r3=[3677, 0, 175, 11095] view=[36223, 2236, 511, 102766] firstRain=20
+TV_SNOW t=2000 phase=LATE_WINTER day=94 rain=true r1=[889, 0, 0, 2275] r3=[3668, 0, 175, 11095] view=[36342, 2097, 512, 102766] firstRain=20
+TV_SNOW frame=lastSnow phase=LATE_WINTER t=8761 type=SNOW strength=0.5600004
+TV_SNOW t=2249 phase=LATE_WINTER day=96 rain=true r1=[890, 0, 0, 2275] r3=[3668, 0, 175, 11095] view=[36325, 2089, 513, 102766] firstRain=20
+TV_SNOW volume=LATE_WINTER chunks=441 ordinary=36325 hidden=0 coast=118 mountain=0 iceberg=513
+TV_SNOW t=0 phase=EARLY_SPRING day=1 rain=true r1=[476, 414, 0, 2275] r3=[3137, 531, 175, 11095] view=[35791, 2627, 513, 102766] firstRain=20
+TV_SNOW t=2 phase=EARLY_SPRING day=1 rain=true r1=[0, 890, 0, 2275] r3=[2080, 1592, 175, 11095] view=[34733, 3690, 513, 102766] firstRain=20
+TV_SNOW t=5 phase=EARLY_SPRING day=1 rain=true r1=[0, 889, 0, 2275] r3=[705, 2966, 175, 11095] view=[33350, 5085, 513, 102766] firstRain=20
+TV_SNOW t=10 phase=EARLY_SPRING day=1 rain=true r1=[0, 891, 0, 2275] r3=[0, 3683, 175, 11095] view=[31404, 7053, 513, 102766] firstRain=20
+TV_SNOW t=20 phase=EARLY_SPRING day=1 rain=true r1=[0, 893, 0, 2275] r3=[0, 3702, 175, 11095] view=[27555, 10971, 513, 102766] firstRain=20
+TV_SNOW t=40 phase=EARLY_SPRING day=1 rain=true r1=[0, 900, 0, 2275] r3=[0, 3724, 175, 11095] view=[19863, 18772, 513, 102766] firstRain=20
+TV_SNOW t=60 phase=EARLY_SPRING day=1 rain=false r1=[0, 906, 0, 2275] r3=[0, 3741, 175, 11095] view=[12190, 26538, 513, 102766] firstRain=20
+TV_SNOW t=90 phase=EARLY_SPRING day=1 rain=false r1=[0, 919, 0, 2275] r3=[0, 3778, 175, 11095] view=[697, 38185, 513, 102766] firstRain=20
+TV_SNOW frame=thaw phase=EARLY_SPRING t=91 type=RAIN strength=0.0
+TV_SNOW t=135 phase=EARLY_SPRING day=2 rain=false r1=[0, 934, 0, 2275] r3=[0, 3828, 175, 11095] view=[0, 39069, 513, 102766] firstRain=20
+TV_SNOW t=190 phase=EARLY_SPRING day=3 rain=false r1=[0, 953, 0, 2275] r3=[0, 3880, 175, 11095] view=[0, 39328, 513, 102766] firstRain=20
+TV_SNOW t=260 phase=EARLY_SPRING day=3 rain=false r1=[0, 977, 0, 2275] r3=[0, 3955, 175, 11095] view=[0, 39688, 513, 102766] firstRain=20
+TV_SNOW volume=EARLY_SPRING chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=513
+TV_SNOW t=380 phase=EARLY_SPRING day=5 rain=true r1=[0, 1013, 0, 2275] r3=[0, 4073, 175, 11095] view=[0, 40193, 514, 102767] firstRain=20
+TV_SNOW t=550 phase=EARLY_SPRING day=6 rain=true r1=[0, 1058, 0, 2275] r3=[0, 4221, 175, 11095] view=[0, 40783, 514, 102767] firstRain=20
+TV_SNOW start phase=3 radius=10 biome=minecraft:stony_shore
+TV_SNOW frame=summer phase=EARLY_SUMMER t=2301 type=RAIN strength=0.27000004
+TV_SNOW t=740 phase=EARLY_SUMMER day=26 rain=false r1=[0, 1076, 0, 2275] r3=[0, 4310, 24, 11095] view=[0, 41264, 362, 102768] firstRain=20
+TV_SNOW volume=EARLY_SUMMER chunks=441 ordinary=0 hidden=0 coast=0 mountain=0 iceberg=362
+TV_SNOW DONE checks=1896 mismatch=0 snowfall=910 shots=5 firstRain=20
