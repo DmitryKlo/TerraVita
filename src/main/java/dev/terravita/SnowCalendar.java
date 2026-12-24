@@ -2,8 +2,6 @@ package dev.terravita;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -19,8 +17,7 @@ import sereneseasons.init.ModConfig;
 /** Shared by atmospheric precipitation, vanilla snow checks and the surface pass.
  * Referenced only when Serene Seasons is present. */
 public final class SnowCalendar {
-    private static final TagKey<Biome> NATURAL=TagKey.create(Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath("terravita","natural_snow"));
+    private static final TagKey<Biome> NATURAL=dev.terravita.api.EcosystemTags.NATURAL_SNOW;
 
     private SnowCalendar() {}
 

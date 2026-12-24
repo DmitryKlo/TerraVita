@@ -13,39 +13,53 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import static net.minecraft.commands.Commands.*;
 
 final class CommandsTV {
+    static com.mojang.brigadier.Command<CommandSourceStack> inWorld(
+            com.mojang.brigadier.Command<CommandSourceStack> command) {
+        return context->{
+            if (!EcosystemBridge.ready(context.getSource().getLevel()))
+                throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(
+                        Component.literal("TerraVita requires the active Overworld")).create();
+            return command.run(context);
+        };
+    }
+
     static void register(RegisterCommandsEvent event) {
-        var root=literal("terravita").requires(s->TerraVita.active && s.getLevel().dimension()==net.minecraft.world.level.Level.OVERWORLD);
+        // Minecraft parses datapack functions before there is a level. Compiled
+        // commands can later run in any dimension, so check the real source too.
+        var root=literal("terravita").requires(s->s.getLevel()==null ||
+                TerraVita.active && s.getLevel().dimension()==net.minecraft.world.level.Level.OVERWORLD);
+        DataCommands.add(root);
         root.then(literal("speed").requires(s->s.hasPermission(2))
-                .executes(c->reply(c.getSource(),TestMode.summary()))
-                .then(literal("max").executes(c->speed(c.getSource(),TestMode.MAX,true)))
-                .then(literal("normal").executes(c->speed(c.getSource(),1,TestMode.hud)))
-                .then(argument("multiplier",IntegerArgumentType.integer(1,TestMode.MAX)).executes(c->
-                        speed(c.getSource(),IntegerArgumentType.getInteger(c,"multiplier"),TestMode.hud))));
+                .executes(inWorld(c->reply(c.getSource(),TestMode.summary())))
+                .then(literal("max").executes(inWorld(c->speed(c.getSource(),TestMode.MAX,true))))
+                .then(literal("normal").executes(inWorld(c->speed(c.getSource(),1,TestMode.hud))))
+                .then(argument("multiplier",IntegerArgumentType.integer(1,TestMode.MAX)).executes(inWorld(c->
+                        speed(c.getSource(),IntegerArgumentType.getInteger(c,"multiplier"),TestMode.hud)))));
         root.then(literal("monitor").requires(s->s.hasPermission(2))
-                .then(argument("value",BoolArgumentType.bool()).executes(c->
-                        speed(c.getSource(),TestMode.speed,BoolArgumentType.getBool(c,"value")))));
-        root.then(literal("bees").executes(c->reply(c.getSource(),BeePopulation.summary(
-                c.getSource().getLevel(),BlockPos.containing(c.getSource().getPosition())))));
-        root.then(literal("forest").executes(c->reply(c.getSource(),ForestStats.summary(
-                c.getSource().getLevel(),BlockPos.containing(c.getSource().getPosition())))));
-        root.then(literal("season").executes(c->{
+                .then(argument("value",BoolArgumentType.bool()).executes(inWorld(c->
+                        speed(c.getSource(),TestMode.speed,BoolArgumentType.getBool(c,"value"))))));
+        root.then(literal("bees").executes(inWorld(c->reply(c.getSource(),BeePopulation.summary(
+                c.getSource().getLevel(),BlockPos.containing(c.getSource().getPosition()))))));
+        root.then(literal("forest").executes(inWorld(c->reply(c.getSource(),ForestStats.summary(
+                c.getSource().getLevel(),BlockPos.containing(c.getSource().getPosition()))))));
+        root.then(literal("season").executes(inWorld(c->{
             var date=SeasonClock.read(c.getSource().getLevel());
             return reply(c.getSource(),date.description()+" · ×"+TestMode.speed+
                     (SeasonClock.locked()?" · календарь остановлен":"")+
                     (date.external() && TestMode.speed>1?" · снег +"+SeasonalSnow.placed+" −"+SeasonalSnow.thawed+
                             " · лёд +"+SeasonalSnow.frozen+" −"+SeasonalSnow.opened:""));
-        }));
-        root.then(literal("soil").executes(c->{
+        })));
+        root.then(literal("soil").executes(inWorld(c->{
             var src=c.getSource();
             return reply(src,describe(src.getLevel(),BlockPos.containing(src.getPosition()).below(),false));
-        }));
+        })));
         root.then(literal("inspect").requires(s->s.hasPermission(2))
-                .then(argument("pos",BlockPosArgument.blockPos()).executes(c->reply(c.getSource(),
-                        describe(c.getSource().getLevel(),BlockPosArgument.getLoadedBlockPos(c,"pos"),true)))));
-        root.then(literal("species").executes(c->reply(c.getSource(),
-                Arrays.stream(Species.values()).filter(Species::available).map(Species::id).toList().toString())));
+                .then(argument("pos",BlockPosArgument.blockPos()).executes(inWorld(c->reply(c.getSource(),
+                        describe(c.getSource().getLevel(),BlockPosArgument.getLoadedBlockPos(c,"pos"),true))))));
+        root.then(literal("species").executes(inWorld(c->reply(c.getSource(),
+                Species.all().stream().filter(Species::plantable).map(Species::id).toList().toString()))));
         root.then(literal("trace").requires(s->s.hasPermission(2))
-                .then(argument("origin",BlockPosArgument.blockPos()).executes(c->{
+                .then(argument("origin",BlockPosArgument.blockPos()).executes(inWorld(c->{
                     var src=c.getSource();
                     BlockPos origin=BlockPosArgument.getBlockPos(c,"origin");
                     int afloat=0, land=0, lots=0;
@@ -65,8 +79,8 @@ final class CommandsTV {
                     }
                     return reply(src,"Загружено партий "+lots+", на воде "+afloat+", на берегу "+land+detail
                             +SeedJournal.of(src.getLevel()).describe(src.getLevel(),origin));
-                })));
-        root.then(literal("status").requires(s->s.hasPermission(2)).executes(c->{
+                }))));
+        root.then(literal("status").requires(s->s.hasPermission(2)).executes(inWorld(c->{
             long[] times=Arrays.copyOf(TerraVita.costs,Math.min(TerraVita.ticks,TerraVita.costs.length));
             Arrays.sort(times);
             return reply(c.getSource(),"chunks="+TerraVita.loaded.size()+" peak="+TerraVita.maxQueue+
@@ -77,35 +91,57 @@ final class CommandsTV {
                     " released="+Dispersal.released+" steps="+Dispersal.moved+" settled="+Dispersal.settled+
                     " sprouted="+Dispersal.germinated+" lost="+Dispersal.lost+
                     (times.length==0?"":" tick_us p50="+times[times.length/2]/1000+" p95="+times[times.length*95/100]/1000));
-        }));
+        })));
         root.then(literal("pause").requires(s->s.hasPermission(2))
-                .then(argument("value",BoolArgumentType.bool()).executes(c->{
+                .then(argument("value",BoolArgumentType.bool()).executes(inWorld(c->{
                     TerraVita.paused=BoolArgumentType.getBool(c,"value");
                     TestMode.resetSchedule();
                     return reply(c.getSource(),"paused="+TerraVita.paused);
-                })));
+                }))));
         root.then(literal("protect").requires(s->s.hasPermission(2))
-                .then(argument("pos",BlockPosArgument.blockPos()).then(argument("value",BoolArgumentType.bool()).executes(c->{
+                .then(argument("pos",BlockPosArgument.blockPos()).then(argument("value",BoolArgumentType.bool()).executes(inWorld(c->{
                     LevelChunk chunk=Patch.loaded(c.getSource().getLevel(),BlockPosArgument.getLoadedBlockPos(c,"pos"));
                     if (chunk==null) return 0;
                     Patch.edit(chunk).protectedArea=BoolArgumentType.getBool(c,"value");
                     WinterCover.load(chunk);
                     return reply(c.getSource(),chunk.getPos()+" protected="+chunk.getData(Patch.TYPE).protectedArea);
+                })))));
+        root.then(RuleCommands.build());
+        // Resolve the registry at execution time. Commands are built before the
+        // server starts and a datapack can add or retire species on /reload.
+        root.then(literal("adopt").requires(s->s.hasPermission(2))
+                .then(argument("root",BlockPosArgument.blockPos()).executes(inWorld(c->{
+                    var at=BlockPosArgument.getLoadedBlockPos(c,"root");
+                    boolean result=EcosystemBridge.adoptTree(c.getSource().getLevel(),at);
+                    reply(c.getSource(),"adopt "+at.toShortString()+" "+result);
+                    return result?1:0;
                 }))));
-        for (String op:List.of("plant","release")) {
-            var branch=literal(op).requires(s->s.hasPermission(2));
-            for (Species s:Species.values()) if (s.available()) {
-                branch.then(literal(s.id()).then(argument("pos",BlockPosArgument.blockPos()).executes(c->{
-                    ServerLevel level=c.getSource().getLevel();
-                    BlockPos pos=BlockPosArgument.getLoadedBlockPos(c,"pos");
-                    boolean result=level.dimension()==net.minecraft.world.level.Level.OVERWORLD &&
-                            (op.equals("plant") ? Flora.plant(level,pos,s) :
-                            Dispersal.marked(level,pos,s,16));
-                    reply(c.getSource(),op+" "+s.id()+" "+pos.toShortString()+" "+result);
-                    return result ? 1 : 0;
-                })));
-            }
-            root.then(branch);
+        for (String op:List.of("plant","release","checkplant")) {
+            root.then(literal(op).requires(s->s.hasPermission(2))
+                    .then(argument("species",net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                    .suggests((c,b)->SharedSuggestionProvider.suggest(Species.all().stream()
+                            .filter(Species::plantable).map(Species::id),b))
+                    .then(argument("pos",BlockPosArgument.blockPos()).executes(inWorld(c->{
+                        var id=net.minecraft.commands.arguments.ResourceLocationArgument.getId(c,"species");
+                        if (id.getNamespace().equals("minecraft"))
+                            id=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("terravita",id.getPath());
+                        var s=Rules.current().byId().get(id);
+                        if (s==null || !s.plantable()) {
+                            c.getSource().sendFailure(Component.literal("Unknown or disabled species "+id));
+                            return 0;
+                        }
+                        ServerLevel level=c.getSource().getLevel();
+                        BlockPos pos=BlockPosArgument.getLoadedBlockPos(c,"pos");
+                        if (op.equals("checkplant")) {
+                            var result=EcosystemBridge.checkPlanting(level,pos,id);
+                            reply(c.getSource(),s.id()+" "+pos.toShortString()+" "+result);
+                            return result==dev.terravita.api.TerraVitaApi.PlantingResult.READY?1:0;
+                        }
+                        boolean result=op.equals("plant") ? EcosystemBridge.plant(level,pos,id) :
+                                EcosystemBridge.release(level,pos,id,16);
+                        reply(c.getSource(),op+" "+s.id()+" "+pos.toShortString()+" "+result);
+                        return result ? 1 : 0;
+                    })))));
         }
         event.getDispatcher().register(root);
     }
@@ -137,9 +173,22 @@ final class CommandsTV {
                     habitat.temperature(),habitat.light(),habitat.groundwaterDepth(),habitat.density()*100,habitat.canopy()*100,
                     habitat.community(),habitat.succession()*100));
             if (s.flooded()) out.append("  затоплено");
-            if (detail) for (Species species:Species.values()) if (species.available()) {
-                String reason=species.limitation(level,pos,s);
-                out.append("\n").append(species.id()).append(" · ").append(reason==null?"подходит":reason);
+            if (detail) for (Species species:Species.all()) if (species.available()) {
+                String reason=!species.plantable()?"отключено":!species.accepts(level,pos)?"ограничение места":
+                        switch (species.site(level,pos,s)) {
+                            case READY -> "подходит";
+                            case ACIDITY -> "кислотность";
+                            case FLOODED -> "под водой";
+                            case DRY -> "сухо";
+                            case NUTRIENTS -> "мало питания";
+                            case LIGHT -> "мало света";
+                            case DRAINAGE -> "рыхлый песок или гравий";
+                            case TOO_WARM -> "слишком тепло";
+                            case TOO_WET -> "слишком сыро";
+                            case NEEDS_SAND -> "нужен песок";
+                            default -> "неподходящий грунт";
+                        };
+                out.append("\n").append(species.id()).append(" · ").append(reason);
             }
         } else out.append(level.getBlockState(pos).getBlock());
         if (patch!=null) {
@@ -169,8 +218,8 @@ final class CommandsTV {
             if (v!=null) out.append(String.format(Locale.ROOT,"  короед %.0f%% болезнь %.0f%% пожар %b опыление %b",
                     v.beetles*100,v.disease*100,v.fire!=0,v.pollinated>level.getGameTime()));
             var colony=h.hives.get(pos);
-            if (colony!=null) out.append(String.format(Locale.ROOT,"  пчёл %d  запас %.1f/60  медоносов %d",
-                    colony.strength(),Math.max(0,colony.stores()),Wildlife.blossom(level,pos).size()));
+            if (colony!=null) out.append(String.format(Locale.ROOT,"  пчёл %d  запас %.1f/%.1f  медоносов %d",
+                    colony.strength(),Math.max(0,colony.stores()),Rule.STORAGE.f(),Wildlife.blossom(level,pos).size()));
             if (h.wood.containsKey(pos)) out.append(" ").append(h.wood.get(pos));
             if (detail) out.append(" валежник=").append(h.wood.size()).append(" семьи=").append(h.hives.size())
                     .append(" наносы=").append(h.sediment.size());

@@ -19,6 +19,10 @@ record TreeSize(int blocks,int wood,int height,int width,int trunkWidth,boolean 
         return 6+i;
     }
 
+    static int trunk(Branching form,int width) {
+        return form.oak()?(width>=11?3:width>=8 || form==Branching.DARK_OAK?2:1):1;
+    }
+
     static TreeSize draw(Branching form,long genes) {
         var r=new SplittableRandom(genes^0x7adf312b8025b2e9L);
         double z;
@@ -38,7 +42,7 @@ record TreeSize(int blocks,int wood,int height,int width,int trunkWidth,boolean 
             height=Math.min(38,(int)Math.round(form.high*(1.22+.37*(scale-1.54))));
             width=form.oak()?MAX_WIDTH:Math.min(MAX_WIDTH,form.width+1+(int)Math.round(scale-1));
         }
-        int thickness=form.oak()?(width>=11?3:width>=8 || form==Branching.DARK_OAK?2:1):1;
+        int thickness=trunk(form,width);
         int core=height+OakTrunk.extraLogs(height,thickness);
         double arms=form.oak()?Math.max(4,form.arms+2*(width-8)):form.arms;
         int branches=(int)Math.round(arms*Math.sqrt(scale)*r.nextDouble(.83,1.18)*(giant?1.48:1));

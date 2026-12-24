@@ -22,7 +22,7 @@ final class ForestBlocks {
     static final DeferredRegister.Items ITEMS=DeferredRegister.createItems("terravita");
     static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,"terravita");
     static final DeferredBlock<FallenLeaves> LITTER=BLOCKS.register("leaf_litter",FallenLeaves::new);
-    static final Map<Species,DeferredBlock<Seedling>> SAPLINGS=new EnumMap<>(Species.class);
+    static final Map<Species,DeferredBlock<Seedling>> SAPLINGS=new LinkedHashMap<>();
 
     static void register(IEventBus bus) {
         ITEMS.registerSimpleBlockItem(LITTER);

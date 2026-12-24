@@ -1,9 +1,10 @@
 plugins {
     id 'java-library'
+    id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'dev.terravita'
-version = '0.2.2'
+version = '0.3.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = '21.1.268'
@@ -87,4 +88,144 @@ tasks.register('launchJar', Jar) {
     destinationDirectory = layout.buildDirectory.dir('verification')
     from sourceSets.launch.output
     from 'verification/launchmeta'
+}
+
+// The example sees only the published API and compile-time game dependencies.
+// Its classes, test commands and example datapack stay out of the main JAR.
+sourceSets {
+    orchard {
+        java.srcDir 'examples/orchard-care/java'
+        resources.srcDir 'examples/orchard-care/resources'
+        compileClasspath = sourceSets.main.compileClasspath + files(tasks.named('apiJar'))
+    }
+}
+tasks.register('orchardJar', Jar) {
+    archiveBaseName = 'orchardcare'
+    destinationDirectory = layout.buildDirectory.dir('examples')
+    from sourceSets.orchard.output
+}
+tasks.register('gardenPack', Zip) {
+    archiveBaseName = 'river-garden'
+    destinationDirectory = layout.buildDirectory.dir('examples')
+    from 'examples/river-garden'
+}
+tasks.register('apiSourcesJar', Jar) {
+    archiveClassifier = 'api-sources'
+    from sourceSets.main.allJava
+    include 'dev/terravita/api/**'
+}
+tasks.register('apiJavadoc', Javadoc) {
+    group = 'documentation'
+    description = 'Render the public surface for add-on authors.'
+    dependsOn 'classes'
+    source = sourceSets.main.allJava.matching { include 'dev/terravita/api/**' }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDir = layout.buildDirectory.dir('docs/api').get().asFile
+    options.encoding = 'UTF-8'
+    options.addBooleanOption('notimestamp', true)
+    options.addStringOption('Xdoclint:all,-missing', '-quiet')
+    title = "TerraVita ${project.version} API"
+}
+tasks.register('apiJavadocJar', Jar) {
+    archiveClassifier = 'api-javadoc'
+    from tasks.named('apiJavadoc')
+}
+tasks.named('assemble') { dependsOn 'apiSourcesJar', 'apiJavadocJar', 'orchardJar', 'gardenPack' }
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+// A local repository for add-on authors. Publish just the API, with no game,
+// Dynamic Waters or NeoForge transitive dependencies.
+publishing {
+    publications {
+        api(MavenPublication) {
+            artifactId = 'terravita-api'
+            artifact(tasks.named('apiJar')) { classifier = null }
+            artifact(tasks.named('apiSourcesJar')) { classifier = 'sources' }
+            artifact(tasks.named('apiJavadocJar')) { classifier = 'javadoc' }
+            pom {
+                name = 'TerraVita API'
+                description = 'Compile-only integration API for TerraVita on NeoForge 1.21.1'
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'addon'
+            url = layout.buildDirectory.dir('repository')
+        }
+    }
+}
+
+tasks.register('verifyApi') {
+    group = 'verification'
+    description = 'Compile two API consumers and check the API and game JARs agree.'
+    dependsOn 'jar', 'apiJar', 'consumerJar', 'orchardJar', 'checksClasses'
+    def apiFile = tasks.named('apiJar', Jar).flatMap { it.archiveFile }
+    def gameFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    inputs.files(apiFile, gameFile, sourceSets.checks.output.classesDirs)
+    doLast {
+        new java.util.zip.ZipFile(apiFile.get().asFile).withCloseable { api ->
+            new java.util.zip.ZipFile(gameFile.get().asFile).withCloseable { game ->
+                def classes = { zip ->
+                    zip.entries().findAll { it.name.endsWith('.class') }.collect { it.name }.toSet()
+                }
+                def gameClasses = classes(game)
+                def names = classes(api)
+                assert names == gameClasses.findAll { it.startsWith('dev/terravita/api/') }.toSet()
+                for (def type : ['TerraVitaApi', 'SoilApi', 'SoilSample', 'HabitatSample', 'HabitatEditEvent'])
+                    assert names.contains("dev/terravita/api/${type}.class".toString())
+                for (def entry : names) {
+                    assert api.getInputStream(api.getEntry(entry)).bytes == game.getInputStream(game.getEntry(entry)).bytes
+                }
+                assert api.getEntry('META-INF/neoforge.mods.toml') == null
+                assert gameClasses.every { !it.startsWith('example/') }
+                sourceSets.checks.output.classesDirs.asFileTree.visit { file ->
+                    if (!file.directory) assert !gameClasses.contains(file.relativePath.pathString)
+                }
+                assert game.getInputStream(game.getEntry('META-INF/neoforge.mods.toml')).getText('UTF-8')
+                        .contains('version="' + project.version + '"')
+            }
+        }
+    }
+}
+tasks.register('verifyProfiles', JavaExec) {
+    group = 'verification'
+    description = 'Check schema and setting reference against the runtime keys, limits and defaults.'
+    dependsOn 'checksClasses'
+    classpath = sourceSets.checks.output + sourceSets.checks.compileClasspath
+    mainClass = 'dev.terravita.ProfileContract'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn 'verifyApi', 'verifyProfiles' }
+
+
+tasks.register('addonKit', Zip) {
+    group = 'distribution'
+    description = 'Package a standalone example workspace, local API repository, profiles and reference.'
+    archiveClassifier = 'sdk'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    dependsOn 'publishApiPublicationToAddonRepository', 'verifyApi', 'verifyProfiles', 'gardenPack', 'orchardJar'
+    into("terravita-${project.version}-sdk") {
+        from('SDK.md') { rename { 'README.md' } }
+        from('EXTENSIONS.md', 'EXTENSIONS.ru.md', 'CONFIG.md', 'SOIL_API.md')
+        from('gradlew', 'gradlew.bat', 'gradle.properties')
+        from('gradle') { into 'gradle' }
+        from('examples') {
+            into 'examples'
+            exclude '**/.gradle/**', '**/build/**', '**/run/**'
+        }
+        from('src/main/java/dev/terravita/api') { into 'src/main/java/dev/terravita/api' }
+        from('verification/consumer') { into 'verification/consumer' }
+        from('verification/metadata') { into 'verification/metadata' }
+        from(tasks.named('apiJavadoc')) { into 'javadoc' }
+        from(tasks.named('gardenPack')) { into 'samples' }
+        from(tasks.named('orchardJar')) { into 'samples' }
+        from(layout.buildDirectory.dir('repository')) {
+            include "dev/terravita/terravita-api/${project.version}/**"
+            into 'repository'
+        }
+    }
 }

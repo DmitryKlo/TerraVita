@@ -21,14 +21,14 @@ final class SeasonalFoliage {
         var root=BlockPos.of(owner);
         var home=Patch.existing(Patch.loaded(level,root));
         var plant=home==null?null:home.plants.get(root);
-        return plant!=null && plant.woody() && !plant.species().evergreen();
+        return plant!=null && plant.woody() && plant.species().available() && !plant.species().evergreen();
     }
 
     static void tick(ServerLevel level) {
         if (chunks.isEmpty()) return;
         var clock=SeasonClock.read(level);
         boolean fast=TestMode.speed>1;
-        int remaining=fast?384:48;
+        int remaining=fast?Rule.FAST_FOLIAGE.i():Rule.FOLIAGE.i();
         long deadline=System.nanoTime()+(fast?3_000_000:600_000);
         int visits=Math.min(chunks.size(),fast || clock.season()==Waters.Season.WINTER?48:6);
         // Retain coordinates only. A change to an overhanging leaf dirties
@@ -44,7 +44,7 @@ final class SeasonalFoliage {
             for (var entry:patch.plants.entrySet()) {
                 if (index++<skip) continue;
                 var plant=entry.getValue();
-                if (!plant.woody() || plant.species().evergreen()) continue;
+                if (!plant.woody() || !plant.species().available() || plant.species().evergreen()) continue;
                 var root=entry.getKey();
                 if (!Flora.owned(level,root,root)) continue;
                 var condition=patch.habitat.health.get(root);

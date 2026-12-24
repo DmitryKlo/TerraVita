@@ -1,5 +1,6 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.core.particles.*;
@@ -34,7 +35,7 @@ final class Canopy {
             boolean roof=cap.getY()<=first && (t.shootCap!=null || t.leaves.isEmpty()) &&
                     !cap.equals(t.shootCap) && !canPlace(l,cap,s.foliage());
             if (roof && leader.equals(t.shootCap) && t.liveLeaves()>0) return;
-            if ((cap.getY()<first || roof || s==Species.DARK_OAK && !CrownGrowth.darkSite(t,root,cap))
+            if ((cap.getY()<first || roof || s.form==Species.Form.DARK_OAK && !CrownGrowth.darkSite(t,root,cap))
                     && wood.stream().noneMatch(q->q.getY()>leader.getY())) {
                 if (cap.equals(t.shootCap) && Flora.owned(l,cap,root)) return;
                 if (t.shootCap!=null) liftShoot(l,root,s,t);
@@ -61,7 +62,7 @@ final class Canopy {
             if (growth.getAxis().isHorizontal() && Branching.of(s).oak() && tip.getY()>=first) {
                 var end=tip.relative(growth);
                 if (t.inside(end.getX()-root.getX(),end.getZ()-root.getZ(),0) &&
-                        (s!=Species.DARK_OAK || CrownGrowth.darkSite(t,root,end)) && flushLeaf(l,root,end,s,t)) {
+                        (s.form!=Species.Form.DARK_OAK || CrownGrowth.darkSite(t,root,end)) && flushLeaf(l,root,end,s,t)) {
                     t.front.touch(end);
                     quota--;
                 }
@@ -70,7 +71,7 @@ final class Canopy {
             // A leader consumes its own cap on its next upward step.
             if (quota>0 && tip!=null && tip.getY()+1>=first &&
                     t.inside(tip.getX()-root.getX(),tip.getZ()-root.getZ(),0) &&
-                    (s!=Species.DARK_OAK || CrownGrowth.darkSite(t,root,tip.above())) &&
+                    (s.form!=Species.Form.DARK_OAK || CrownGrowth.darkSite(t,root,tip.above())) &&
                     l.getBlockState(tip.above()).isAir() && !covered(t,tip) && flushLeaf(l,root,tip.above(),s,t)) {
                 t.front.touch(tip.above());
                 quota--;
@@ -111,7 +112,10 @@ final class Canopy {
         if (t.leaves.size()>=t.leafLimit() && !t.dormant.contains(q)) return false;
         if (!place(l,root,q,t.variants.getOrDefault(q,s.foliage()))) return false;
         // A new shoot may reach a dormant site before that leaf's scheduled spring return.
-        if (t.dormant.remove(q)) returned++;
+        if (t.dormant.remove(q)) {
+            returned++;
+            Callbacks.emit(l,q,LEAVES_RESTORED,s,1);
+        }
         else if (!t.leaves.contains(q)) t.leaves.add(q);
         return true;
     }
@@ -222,6 +226,7 @@ final class Canopy {
                 if (!l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS)) continue;
                 t.dormant.add(at);
                 shed++;
+                Callbacks.emit(l,at,LEAVES_SHED,p.species(),1);
                 changed++;
                 if (particles<10 && (TestMode.speed==1 || TestMode.hud)) {
                     l.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST,old),
@@ -234,6 +239,7 @@ final class Canopy {
                 if (place(l,root,at,t.variants.getOrDefault(at,p.species().foliage()))) {
                     t.dormant.remove(at);
                     returned++;
+                    Callbacks.emit(l,at,LEAVES_RESTORED,p.species(),1);
                     changed++;
                 }
             }

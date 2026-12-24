@@ -8,6 +8,6 @@ displayName="Soil API test consumer"
 [[dependencies.soilconsumer]]
 modId="terravita"
 type="required"
-versionRange="[0.2.2,)"
+versionRange="[0.3.0,)"
 ordering="AFTER"
 side="SERVER"

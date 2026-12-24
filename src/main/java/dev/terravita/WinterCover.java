@@ -4,7 +4,6 @@ import java.util.LinkedHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.*;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.*;
 import net.minecraft.world.level.block.*;
@@ -17,8 +16,7 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 /** Snow occupies the same cell as the ground cover. Save the displaced plant in
  * its chunk so vanilla snow layers, shovels and other mods can work normally. */
 final class WinterCover {
-    private static final TagKey<Block> HERBS=TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath("terravita","snow_coverable"));
+    private static final TagKey<Block> HERBS=dev.terravita.api.EcosystemTags.SNOW_COVERABLE;
     private static final Block FROSTED=Species.FROSTED_GRASS.foliage();
     private static final BooleanProperty SNOWLOGGED=
             FROSTED.getStateDefinition().getProperty("snowlogged") instanceof BooleanProperty p?p:null;

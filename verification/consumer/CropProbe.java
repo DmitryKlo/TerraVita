@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class CropProbe {
     static boolean veto;
     public CropProbe() {
+        ExtensionProbe.register();
         NeoForge.EVENT_BUS.addListener(CropProbe::register);
         NeoForge.EVENT_BUS.addListener(CropProbe::protect);
     }

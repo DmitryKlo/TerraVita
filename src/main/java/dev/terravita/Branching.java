@@ -36,7 +36,7 @@ enum Branching {
         this.spread=spread; this.width=width; this.meanBlocks=meanBlocks; this.arms=arms;
     }
 
-    static Branching of(Species s) { return valueOf(s.name()); }
+    static Branching of(Species s) { return valueOf(s.form.name()); }
     boolean oak() { return this==OAK || this==DARK_OAK || this==AUTUMNAL_OAK; }
 
     TreeState individual(long seed,boolean natural) {

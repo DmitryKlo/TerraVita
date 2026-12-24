@@ -1,5 +1,6 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
 import dev.terravita.api.*;
 import java.util.*;
 import net.minecraft.core.*;
@@ -41,7 +42,7 @@ final class Woodland {
         for (int i=0;i<4;i++) {
             Direction d=SIDES[(i+start)%4];
             int n=0;
-            for (int j=1;j<=Math.min(12,logs);j++) {
+            for (int j=1;j<=Math.min(Rule.FALL_LENGTH.i(),logs);j++) {
                 BlockPos q=root.relative(d,j);
                 if (Patch.loaded(l,q)==null || !l.getBlockState(q).isAir() ||
                         Soils.ground(l.getBlockState(q.below()))==null || l.getBlockState(q.below()).is(Blocks.FARMLAND)
@@ -63,7 +64,7 @@ final class Woodland {
         float wet=sample==null?.25f:sample.soil().moisture();
         float warm=sample==null?.4f:SiteModel.clamp((sample.temperature()+5)/20);
         boolean fungus=w.fungus() || (wet>.42 && warm>.1 && (w.rot()>.08 || l.random.nextInt(6)==0));
-        float rot=w.rot()+(now-w.last())/(float)Flora.DAY*(.008f+wet*.045f)*(.25f+warm)*(fungus?2.6f:1);
+        float rot=w.rot()+(now-w.last())/(float)Flora.DAY*(.008f+wet*.045f)*(.25f+warm)*(fungus?Rule.FUNGI.f():1)*Rule.ROT.f();
         if (fungus) {
             BlockPos cap=pos.above();
             if (l.getBlockState(cap).isAir() && TerraVita.allowed(l,cap,DECAY)) {
@@ -97,6 +98,7 @@ final class Woodland {
         if (p==null || !p.woody() || !TerraVita.allowed(l,root,DECAY)) return false;
         var v=Habitat.vital(l,root);
         v.beetles=SiteModel.clamp(v.beetles+amount*(1-.63*p.species().traits().resistance()));
+        Callbacks.emit(l,root,HEALTH_CHANGED,p.species(),1);
         return true;
     }
 
@@ -111,22 +113,22 @@ final class Woodland {
             if (p.woody()) {
                 // Incidence, recovery and transmission are rates per ecological day.
                 // A well watered neighbour can clear a small inoculum before it spreads.
-                double drought=Math.max(0,1-wet/s.water);
+                double drought=Math.max(0,1-wet/s.water());
                 double frailty=Math.pow(p.ageFraction(),4);
                 double risk=.0015+.07*drought+.053*frailty+(p.stress()>Flora.DAY?.028:0);
-                if (!cold && v.beetles==0 && l.random.nextDouble()<risk*(1-r)*days) infect(l,root,.38f);
+                if (!cold && v.beetles==0 && l.random.nextDouble()<risk*(1-r)*days*Rule.BEETLE_RISK.d()) infect(l,root,.38f);
                 if (v.beetles>0) {
                     double change=cold?-.082:
                             .16*drought+.19*frailty+.086*v.beetles-.025-.07*r;
                     v.beetles=SiteModel.clamp(v.beetles+days*change);
                     if (v.beetles>.4 && !cold) {
                         l.sendParticles(ParticleTypes.ASH,root.getX()+.5,root.getY()+1,root.getZ()+.5,5,.45,.6,.45,0);
-                        if (l.random.nextDouble()<.052*days*v.beetles) spreadBeetles(l,root);
+                        if (l.random.nextDouble()<.052*days*v.beetles*Rule.BEETLE_RISK.d()) spreadBeetles(l,root);
                     }
                 }
             }
             boolean damp=wet>.68 && site.density()>.26 && !cold;
-            double daily=damp?.085*(1-r):-.065*r;
+            double daily=damp?.085*(1-r)*Rule.DISEASE.d():-.065*r;
             v.disease=SiteModel.clamp(v.disease+days*daily);
         }
         return v.disease>.7 || v.beetles>.76;
@@ -134,7 +136,7 @@ final class Woodland {
 
     static void spreadBeetles(ServerLevel l,BlockPos origin) {
         List<BlockPos> targets=new ArrayList<>();
-        Habitat.visit(l,origin,12,(b,p)->{
+        Habitat.visit(l,origin,Rule.BEETLE_RADIUS.i(),(b,p)->{
             if (!b.equals(origin) && p.woody()) targets.add(b);
         });
         if (!targets.isEmpty()) infect(l,targets.get(l.random.nextInt(targets.size())),.42f);
@@ -142,11 +144,12 @@ final class Woodland {
 
     static boolean ignite(ServerLevel l,BlockPos root) {
         Patch p=Patch.existing(Patch.loaded(l,root));
-        if (p==null || !p.plants.containsKey(root) || p.habitat.covered.containsKey(root) ||
+        if (!Rule.FIRE.on() || p==null || !p.plants.containsKey(root) || !p.plants.get(root).species().available() || p.habitat.covered.containsKey(root) ||
                 !TerraVita.allowed(l,root,FIRE)) return false;
         var v=Habitat.vital(l,root);
         if (v.fire!=0) return false;
-        v.fire=l.getGameTime()+160;
+        v.fire=l.getGameTime()+Rule.FIRE_TICKS.i();
+        Callbacks.emit(l,root,IGNITED,p.plants.get(root).species(),1);
         return true;
     }
     static void lightning(ServerLevel l,BlockPos at) {
@@ -163,6 +166,7 @@ final class Woodland {
         Patch patch=Patch.existing(Patch.loaded(l,root));
         var p=patch.plants.get(root);
         if (p==null) { Habitat.edit(l,root).health.remove(root); return; }
+        if (!p.species().available()) return;
         l.sendParticles(ParticleTypes.FLAME,root.getX()+.5,root.getY()+1,root.getZ()+.5,22,.6,1,.6,.04);
         l.sendParticles(ParticleTypes.LARGE_SMOKE,root.getX()+.5,root.getY()+2,root.getZ()+.5,9,.5,.5,.5,.06);
         if (now<v.fire) return;
@@ -174,7 +178,7 @@ final class Woodland {
         Habitat.visit(l,root,p.species().tree()?8:4,(q,next)->{
             var reading=Soils.read(l,q.below()).orElse(null);
             if (reading==null || reading.flooded()) return;
-            double chance=Math.max(0,.92-reading.moisture())*(rain?.25:1);
+            double chance=Math.max(0,.92-reading.moisture())*(rain?.25:1)*Rule.FIRE_SPREAD.d();
             if (l.random.nextDouble()<chance) ignite(l,q);
         });
     }

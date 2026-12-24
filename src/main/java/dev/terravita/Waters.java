@@ -21,7 +21,7 @@ final class Waters {
     private static int remaining;
     static long samples;
     static void reset() { cache.clear(); samples = 0; budget(); }
-    static void budget() { remaining = 12; }
+    static void budget() { remaining = Rule.WATER_SAMPLES.i(); }
 
     static Season season(ServerLevel level) {
         return SeasonClock.read(level).season();

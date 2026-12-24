@@ -1,5 +1,6 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.nbt.Tag;
@@ -13,7 +14,7 @@ import static dev.terravita.api.HabitatEditEvent.Kind.NEST;
 
 /** Only nests recorded in the ecology attachment participate in population control. */
 final class BeePopulation {
-    static final int CAP=BeeDiet.CAP, FLOWERS_PER_BEE=BeeDiet.ACTIVE.perBee(), SPACING=32, RANGE=48;
+    static final int CAP=BeeDiet.CAP, RANGE=48;
     private static final String HOME="terravita_home", STRAY="terravita_homeless_ticks";
     static long lostTrees, starved, thinned, strays, recovered, born, swarms, founded;
 
@@ -221,6 +222,7 @@ final class BeePopulation {
             Habitat.edit(l,at).hives.remove(at);
             if (treeLost) lostTrees++;
             else starved++;
+            Callbacks.emit(l,at,NEST_LOST,null,1);
         }
     }
 }

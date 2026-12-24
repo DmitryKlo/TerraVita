@@ -102,8 +102,8 @@ final class TestMode {
         if (dt<=0 || p.protectedArea) return;
         if (p.nextWild>0) p.nextWild-=dt;
         p.nextPass-=dt;
-        p.plants.replaceAll((pos,t)->t.shift(dt));
-        p.seeds.replaceAll((pos,s)->new Patch.Seeds(s.species(),s.origin(),s.born(),s.count(),
+        p.plants.replaceAll((pos,t)->t.species().available()?t.shift(dt):t);
+        p.seeds.replaceAll((pos,s)->!s.species().available()?s:new Patch.Seeds(s.species(),s.origin(),s.born(),s.count(),
                 s.next()-dt,s.ashore(),s.accelerated()+dt));
         p.soil.replaceAll((pos,s)->new Patch.Cell(s.moisture(),s.nutrients(),s.humus(),s.tick()-dt));
         Habitat h=p.habitat;

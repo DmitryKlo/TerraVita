@@ -1,6 +1,8 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
 import dev.terravita.api.*;
+import dev.terravita.api.TerraVitaApi.PlantingResult;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +13,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 final class Flora {
     static final long DAY=24000;
-    static final int CAP=26;
 
     static boolean owned(ServerLevel level,BlockPos pos,BlockPos root) {
         Patch p=Patch.existing(Patch.loaded(level,pos));
@@ -22,17 +23,26 @@ final class Flora {
     static boolean herb(ServerLevel level,BlockPos root,Species species,int stage,Patch.Plant previous) {
         if (species.tree() || !species.available() || !Waters.margin(level,root,6)) return false;
         Map<BlockPos,BlockState> shape=species.herb(root);
-        if (!shape.get(root).canSurvive(level,root)) return false;
+        if (herbRoom(level,root,shape)!=PlantingResult.READY) return false;
+        return applyHerb(level,root,species,stage,previous,shape);
+    }
+    private static PlantingResult herbRoom(ServerLevel level,BlockPos root,Map<BlockPos,BlockState> shape) {
+        if (!shape.get(root).canSurvive(level,root)) return PlantingResult.UNSUPPORTED_SOIL;
         for (var e:shape.entrySet()) {
             BlockPos pos=e.getKey();
-            if (Patch.loaded(level,pos)==null || !TerraVita.allowed(level,pos,HabitatEditEvent.Kind.GROW)
-                    || BeePopulation.entrance(level,pos)) return false;
+            if (Patch.loaded(level,pos)==null) return PlantingResult.UNAVAILABLE;
+            if (!TerraVita.allowed(level,pos,HabitatEditEvent.Kind.GROW)) return PlantingResult.PROTECTED;
+            if (BeePopulation.entrance(level,pos)) return PlantingResult.OCCUPIED;
             BlockState old=level.getBlockState(pos);
             if (!old.getFluidState().isEmpty() || old.hasBlockEntity() ||
-                    (!old.isAir() && !owned(level,pos,root))) return false;
+                    (!old.isAir() && !owned(level,pos,root))) return PlantingResult.OCCUPIED;
             if (old.isAir() && e.getValue().blocksMotion() && !level.isUnobstructed(e.getValue(),pos,
-                    net.minecraft.world.phys.shapes.CollisionContext.empty())) return false;
+                    net.minecraft.world.phys.shapes.CollisionContext.empty())) return PlantingResult.OCCUPIED;
         }
+        return PlantingResult.READY;
+    }
+    private static boolean applyHerb(ServerLevel level,BlockPos root,Species species,int stage,Patch.Plant previous,
+                                     Map<BlockPos,BlockState> shape) {
         if (previous!=null) for (BlockPos pos:previous.blocks()) {
             if (!shape.containsKey(pos) && owned(level,pos,root) &&
                     !TerraVita.allowed(level,pos,HabitatEditEvent.Kind.DECAY)) return false;
@@ -52,6 +62,7 @@ final class Flora {
                 previous==null?now:previous.born(),now,stage,previous==null?0:previous.stress(),
                 previous==null?now+DAY:previous.nextSeed(),List.copyOf(shape.keySet())));
         TestMode.change(level,root,previous==null?0:1,species);
+        Callbacks.emit(level,root,previous==null?PLANTED:GREW,species,1);
         return true;
     }
 
@@ -81,6 +92,7 @@ final class Flora {
         Patch.edit(Patch.loaded(level,root)).plants.remove(root);
         Habitat.edit(level,root).health.remove(root);
         TestMode.change(level,root,2,plant.species());
+        Callbacks.emit(level,root,RETIRED,plant.species(),1);
         Soils.amend(level,t==null?root.below():t.soil(root),0,.018f,plant.species().tree()?.09f:.015f);
         return true;
     }
@@ -105,33 +117,52 @@ final class Flora {
             for (var e:patch.plants.entrySet()) {
                 if (!e.getValue().species().tree()) continue;
                 double d=root.distSqr(e.getKey());
-                if (species.tree() && d<25) return false;
+                if (species.tree() && d<Rule.MIN_SPACE.i()*Rule.MIN_SPACE.i()) return false;
                 if (d<64) cover++;
             }
         }
         return cover < (species.tree()?4:6);
     }
 
+    static PlantingResult checkPlanting(ServerLevel level,BlockPos soil,Species species) {
+        if (!species.available()) return PlantingResult.UNAVAILABLE;
+        if (!species.plantable()) return PlantingResult.DISABLED;
+        if (Patch.loaded(level,soil)==null) return PlantingResult.UNAVAILABLE;
+        if (!species.accepts(level,soil)) return PlantingResult.RESTRICTED_SITE;
+        var root=soil.above();
+        var chunk=Patch.loaded(level,root);
+        if (chunk==null || !Waters.margin(level,root,6)) return PlantingResult.UNAVAILABLE;
+        if (!level.getBlockState(root).isAir()) return PlantingResult.OCCUPIED;
+        if (!TerraVita.allowed(level,soil,HabitatEditEvent.Kind.GROW)) return PlantingResult.PROTECTED;
+        var patch=Patch.existing(chunk);
+        if (patch!=null && patch.plants.containsKey(root)) return PlantingResult.OCCUPIED;
+        if (patch!=null && patch.plants.size()>=Rule.MAX_PLANTS.i()) return PlantingResult.CAPACITY;
+        if (!room(level,root,species)) return PlantingResult.COMPETITION;
+        if (BeePopulation.entrance(level,root)) return PlantingResult.OCCUPIED;
+        var reason=species.site(level,soil,Soils.read(level,soil).orElse(null));
+        if (reason!=PlantingResult.READY) return reason;
+        if (!species.tree()) return herbRoom(level,root,species.herb(root));
+        if (!TerraVita.allowed(level,root,HabitatEditEvent.Kind.GROW)) return PlantingResult.PROTECTED;
+        return species.sapling().defaultBlockState().canSurvive(level,root)
+                ?PlantingResult.READY:PlantingResult.UNSUPPORTED_SOIL;
+    }
+
     static boolean plant(ServerLevel level,BlockPos soil,Species species) {
-        BlockPos root=soil.above();
-        LevelChunk chunk=Patch.loaded(level,root);
-        if (chunk==null || !Waters.margin(level,root,6) || !level.getBlockState(root).isAir()
-                || !TerraVita.allowed(level,soil,HabitatEditEvent.Kind.GROW)) return false;
-        Patch patch=Patch.existing(chunk);
-        if (patch!=null && (patch.plants.size()>=CAP || patch.plants.containsKey(root))) return false;
-        if (!room(level,root,species) || BeePopulation.entrance(level,root)) return false;
-        SoilSample reading=Soils.read(level,soil).orElse(null);
-        if (species.limitation(level,soil,reading)!=null) return false;
+        return plant(level,soil,species,PlantingEvent.Cause.PLANTING);
+    }
+    static boolean plant(ServerLevel level,BlockPos soil,Species species,PlantingEvent.Cause cause) {
+        if (checkPlanting(level,soil,species)!=PlantingResult.READY) return false;
+        var root=soil.above();
+        if (Callbacks.post(new PlantingEvent(level,soil,root,species.key,cause)).isCanceled()) return false;
         if (species.tree()) {
-            if (!TerraVita.allowed(level,root,HabitatEditEvent.Kind.GROW)) return false;
-            var sapling=ForestBlocks.SAPLINGS.get(species).get().defaultBlockState();
-            if (!sapling.canSurvive(level,root) || !level.setBlock(root,sapling,Block.UPDATE_CLIENTS)) return false;
-            if (!TreeGrowth.register(level,root,species)) {
+            var sapling=species.sapling().defaultBlockState();
+            if (!level.setBlock(root,sapling,Block.UPDATE_CLIENTS)) return false;
+            if (!TreeGrowth.register(level,root,species,true)) {
                 if (level.getBlockState(root).is(sapling.getBlock()))
                     level.setBlock(root,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
                 return false;
             }
-        } else if (!herb(level,root,species,0,null)) return false;
+        } else if (!applyHerb(level,root,species,0,null,species.herb(root))) return false;
         Soils.amend(level,soil,0,-.008f,0);
         return true;
     }
@@ -158,25 +189,26 @@ final class Flora {
         HabitatSample habitat=Soils.habitat(level,ground).orElse(null);
         SoilSample soil=habitat==null?null:habitat.soil();
         long elapsed=Math.min(DAY,now-p.last());
-        boolean stressed=soil==null || soil.moisture()<s.water*.72 || soil.nutrients()<s.food*.6
-                || soil.flooded() || (s.limitation(level,ground,soil)!=null);
+        boolean stressed=soil==null || soil.moisture()<s.water()*.72 || soil.nutrients()<s.food()*.6
+                || soil.flooded() || (s.site(level,ground,soil)!=PlantingResult.READY);
         if (habitat!=null) {
             boolean ill=Woodland.illness(level,root,p,habitat,now);
             boolean crowded=habitat.density()>.9 && habitat.canopy()>.5 && p.herbStage()<2;
             boolean incompatible=habitat.temperature()<s.traits().low()-9 || habitat.temperature()>s.traits().high()+6
                     || soil.pH()<s.traits().phMin()-.3 || soil.pH()>s.traits().phMax()+.3;
             stressed |= ill || crowded || incompatible ||
-                    (p.herbStage()<1 && habitat.light()<s.light-3) ||
-                    (habitat.succession()>.58 && habitat.canopy()>.4 && s.light>=9);
+                    (p.herbStage()<1 && habitat.light()<s.light()-3) ||
+                    (habitat.succession()>.58 && habitat.canopy()>.4 && s.light()>=9);
         }
         long stress=Math.max(0,p.stress()+(stressed ? elapsed : -elapsed));
-        if (stress>=2*DAY) {
+        if (stress>=Rule.HERB_STRESS.i()*DAY) {
             die(level,root,p);
             return;
         }
         Waters.Season season=Waters.season(level);
-        int stage=age>=s.traits().age()*DAY*4/5 ? 3 : age>=s.traits().mature()*DAY ? 2 : age>=DAY ? 1 : 0;
-        if (stage>p.herbStage() && !stressed && (season!=Waters.Season.WINTER || s==Species.FROSTED_GRASS)) {
+        double maturity=age*s.profile().growth();
+        int stage=age>=s.traits().age()*DAY*4/5 ? 3 : maturity>=s.traits().mature()*DAY ? 2 : maturity>=DAY ? 1 : 0;
+        if (stage>p.herbStage() && !stressed && (season!=Waters.Season.WINTER || s.form==Species.Form.FROSTED_GRASS)) {
             int next=p.herbStage()+1;
             if (herb(level,root,s,next,p)) p=Patch.existing(Patch.loaded(level,root)).plants.get(root);
             else stress+=elapsed;
@@ -191,7 +223,7 @@ final class Flora {
                 float litter=.002f;
                 float demand=(.002f+p.herbStage()*.001f)*(1+habitat.density());
                 Soils.amend(level,ground,-Math.min(soil.moisture(),demand*1.8f),
-                        s==Species.CLOVER?.009f:-Math.min(soil.nutrients(),demand),litter);
+                        s.form==Species.Form.CLOVER?.009f:-Math.min(soil.nutrients(),demand),litter);
                 SiteModel.change(level,ground,0,.006f,false);
             }
             seed=now+DAY;

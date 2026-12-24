@@ -23,7 +23,7 @@ final class CrownGrowth {
     static int base(Species species,TreeState t) {
         int h=t.height;
         int extra=t.giant?Math.max(2,h/6):0;
-        return Math.max(1,switch(species) {
+        return Math.max(1,switch(species.form) {
             case CEDAR,SPRUCE -> h/5;
             case CYPRESS -> h/4;
             case WILLOW -> h/4;
@@ -45,8 +45,8 @@ final class CrownGrowth {
         base=base(s,t);
         genes=t.genes;
         giant=t.giant;
-        roof=height+(giant?3:s==Species.DARK_OAK || Branching.of(s).oak() && width>=10?2:
-                s==Species.BIRCH || s==Species.ACACIA?0:1);
+        roof=height+(giant?3:s.form==Species.Form.DARK_OAK || Branching.of(s).oak() && width>=10?2:
+                s.form==Species.Form.BIRCH || s.form==Species.Form.ACACIA?0:1);
         for (var p:wood) ceiling=Math.max(ceiling,p.getY()-root.getY()+1);
         if (ceiling>=height || wood.size()>=t.capacity) ceiling=roof;
         for (var p:wood) mark(p);
@@ -145,9 +145,9 @@ final class CrownGrowth {
         double lobe=noise(genes,(x+west)/2,7,(z+north)/2)-.5;
         double band=dy/(giant?1.6:1.);
         double tuft=n*.19+lobe*.16;
-        if (species==Species.DARK_OAK && !darkSite(genes,width,x+west,z+north,band))
+        if (species.form==Species.Form.DARK_OAK && !darkSite(genes,width,x+west,z+north,band))
             return Double.POSITIVE_INFINITY;
-        return switch(species) {
+        return switch(species.form) {
             case OAK,DARK_OAK,AUTUMNAL_OAK -> oak(band,a,b,radial,lobe,n);
             case SPRUCE -> {
                 int layer=roof-y;
@@ -175,7 +175,7 @@ final class CrownGrowth {
             case ACACIA -> radial+.80*Math.abs(band+1.05)+tuft;
             case JUNGLE -> radial+.40*Math.abs(band+1.2)+tuft;
             case WILLOW,PALE_CHERRY -> {
-                double drape=species==Species.WILLOW?1.22:.58;
+                double drape=species.form==Species.Form.WILLOW?1.22:.58;
                 double bottom=-2-drape*(1.3+2*noise(genes,x,0,z));
                 if (band< -2.2 && a>.55 && band>=bottom) yield .28+.7*noise(genes,x,0,z)+n*.07;
                 yield radial*.72+.34*Math.abs(band+1.38)+tuft;
@@ -189,8 +189,8 @@ final class CrownGrowth {
 
     private double oak(double band,double a,double b,double radial,double lobe,double noise) {
         if (ceiling<height) return radial+.18*Math.abs(band+height-ceiling)+.09*noise;
-        boolean dark=species==Species.DARK_OAK;
-        double offset=species==Species.AUTUMNAL_OAK?.95:.65;
+        boolean dark=species.form==Species.Form.DARK_OAK;
+        double offset=species.form==Species.Form.AUTUMNAL_OAK?.95:.65;
         double broad=Math.clamp((width-8)*.25,0,1);
         double layer=band+1.4+.85*radial+lobe*offset+broad*(1.22*radial-.45);
         double cost=((dark?.58:.64)+.12*broad)*radial+layer*layer*((dark?.117:.143)-.045*broad)

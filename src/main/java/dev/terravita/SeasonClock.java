@@ -21,12 +21,13 @@ final class SeasonClock {
         }
     }
     private static boolean installed,controlled;
-    private static int step;
+    private static int step,observedDay,observedPhase;
     private static final int QUARTER=24*24000;
 
     static void reset() {
         installed=ModList.get().isLoaded("sereneseasons");
         controlled=false;
+        observedDay=observedPhase=-1;
         step=0;
         SeasonalSnow.reset();
         SnowCover.reset();
@@ -57,6 +58,13 @@ final class SeasonClock {
             var saved=SeedJournal.of(l);
             saved.testTicks+=TestMode.speed-1;
             saved.setDirty();
+        }
+        var date=read(l);
+        int phase=date.ticks()/(date.period()/12);
+        if (observedDay!=date.day() || observedPhase!=phase) {
+            observedDay=date.day();
+            observedPhase=phase;
+            EcosystemBridge.calendar(l).ifPresent(now->Callbacks.post(new dev.terravita.api.CalendarEvent(l,now)));
         }
         // A chunk can arrive after autumn or the calendar can jump. Reconcile
         // the foliage before the first pass over winter surfaces.

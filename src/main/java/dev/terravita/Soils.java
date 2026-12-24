@@ -22,6 +22,10 @@ public final class Soils {
     private static final Ground LITTER = new Ground(.46f,.49f,.74f,5.6f);
 
     static Ground ground(BlockState s) {
+        var override=Rules.current().soils().get(s.getBlock());
+        return override!=null ? override : baseline(s);
+    }
+    static Ground baseline(BlockState s) {
         if (s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL)) return SAND;
         if (s.is(Blocks.CLAY) || s.is(Blocks.MUD) || s.is(Blocks.MUDDY_MANGROVE_ROOTS)) return SILT;
         if (s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) return LITTER;
@@ -33,7 +37,7 @@ public final class Soils {
     }
 
     static BlockPos cell(BlockPos p) {
-        return new BlockPos(p.getX() & ~3, p.getY(), p.getZ() & ~3);
+        return dev.terravita.api.SoilApi.cell(p);
     }
 
     // Probe only a shallow band near ground, never a column at sea level by assumption.
@@ -71,12 +75,12 @@ public final class Soils {
         long now = level.getGameTime();
         var climate=SiteModel.sense(level,pos,ground,shore);
         boolean wet = level.getBlockState(pos.above()).getFluidState().is(FluidTags.WATER);
-        double rain = level.isRainingAt(pos.above()) ? .24 : 0;
+        double rain = climate.raining() ? Rule.RAIN.d() : 0;
         double supply = Math.max(0, 1 - shore.distance/7);
         double shade = 1 - level.getBrightness(net.minecraft.world.level.LightLayer.SKY,pos.above()) / 15.;
         double equilibrium = .19 + .22 * (1-ground.drainage) + .64 * supply + rain + shade*.08
                 + (shore.spray ? .11 : 0) - Math.max(0,climate.temp()-20)*.006
-                + .12*Math.max(0,1-climate.site().waterTable()/4) - .085*climate.density();
+                + .12*Math.max(0,1-climate.site().waterTable()/4) - .085*climate.density()+climate.moistureOffset();
         if (state.is(Blocks.FARMLAND))
             equilibrium = Math.max(equilibrium,.14 + state.getValue(FarmBlock.MOISTURE)*.095);
         float moisture = unit(equilibrium);
@@ -85,9 +89,9 @@ public final class Soils {
             double days = Math.max(0, now-prior.tick())/24000.;
             double dryRate = 0.65 + 2*ground.drainage;
             moisture = unit(moisture + (prior.moisture()-moisture)*Math.exp(-days*dryRate));
-            double decomposed = prior.humus() * (1 - Math.exp(-days*.012));
+            double decomposed = prior.humus() * (1 - Math.exp(-days*Rule.DECOMPOSE.d()));
             humus = unit(prior.humus()-decomposed);
-            food = unit(prior.nutrients()+decomposed*.55);
+            food = unit(prior.nutrients()+decomposed*Rule.MINERALIZE.d());
         }
         if (wet) moisture = 1;
         float ph = climate.site().ph();
@@ -105,7 +109,7 @@ public final class Soils {
     }
 
     public static Optional<HabitatSample> habitat(ServerLevel level, BlockPos pos) {
-        if (!TerraVita.active || !level.getServer().isSameThread() || level.dimension()!=Level.OVERWORLD) return Optional.empty();
+        if (!EcosystemBridge.ready(level)) return Optional.empty();
         LevelChunk chunk = Patch.loaded(level,pos);
         if (chunk == null) return Optional.empty();
         BlockState state = chunk.getBlockState(pos);
@@ -116,24 +120,42 @@ public final class Soils {
                 data == null ? null : data.soil.get(cell(pos))));
     }
 
+    // The sixteen positions can straddle a protection boundary inside one chunk.
+    static boolean editable(ServerLevel level,BlockPos pos) {
+        var key=cell(pos);
+        for (int x=0;x<4;x++) for (int z=0;z<4;z++)
+            if (!TerraVita.allowed(level,key.offset(x,0,z),HabitatEditEvent.Kind.SOIL)) return false;
+        return true;
+    }
+
     public static Optional<SoilSample> amend(ServerLevel level, BlockPos pos, float water, float food, float humus) {
+        return amendHabitat(level,pos,water,food,humus,0,0,0).map(HabitatSample::soil);
+    }
+
+    public static Optional<HabitatSample> amendHabitat(ServerLevel level,BlockPos pos,float water,float food,
+            float humus,float ph,float succession,float depth) {
+        if (!Float.isFinite(ph) || !Float.isFinite(succession) || !Float.isFinite(depth)
+                || Math.abs(ph)>14 || Math.abs(succession)>1 || Math.abs(depth)>64)
+            throw new IllegalArgumentException("Expected finite habitat deltas up to 14 pH, 1 succession, 64 blocks");
         if (!Float.isFinite(water) || !Float.isFinite(food) || !Float.isFinite(humus)
                 || Math.abs(water)>1 || Math.abs(food)>1 || Math.abs(humus)>1)
             throw new IllegalArgumentException("Expected finite soil deltas in [-1, 1]");
+        if (Callbacks.dispatching()) return Optional.empty();
         HabitatSample info=habitat(level,pos).orElse(null);
         SoilSample s=info==null?null:info.soil();
         if (s == null || water < -s.moisture() || food < -s.nutrients() || humus < -s.organicMatter()
                 || (s.flooded() && water < 0)) return Optional.empty();
-        // A crop must not extract from the other side of a protection boundary.
-        BlockPos key = cell(pos);
-        for (int x=0;x<4;x++) for (int z=0;z<4;z++)
-            if (!TerraVita.allowed(level,key.offset(x,0,z),HabitatEditEvent.Kind.SOIL)) return Optional.empty();
+        if (!editable(level,pos)) return Optional.empty();
+        BlockPos key=cell(pos);
         var sites=Habitat.edit(level,pos).sites;
         var previous=sites.get(key);
-        sites.put(key,new Habitat.Site(info.groundwaterDepth(),s.pH(),info.succession(),s.gameTick(),
+        sites.put(key,new Habitat.Site(Math.clamp(info.groundwaterDepth()+depth,0,64),
+                Math.clamp(s.pH()+ph,3.5f,8.7f),unit(info.succession()+succession),s.gameTick(),
                 previous==null?0:previous.disturbance()));
         Patch.edit(Patch.loaded(level,pos)).soil.put(key,new Patch.Cell(unit(s.moisture()+water),
                 unit(s.nutrients()+food),unit(s.organicMatter()+humus),s.gameTick()));
-        return read(level,pos);
+        var after=habitat(level,pos);
+        after.ifPresent(result->Callbacks.post(new SoilChangedEvent(level,pos,info,result)));
+        return after;
     }
 }

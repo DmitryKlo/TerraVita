@@ -1,5 +1,6 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.*;
@@ -34,7 +35,7 @@ final class Riverbed {
     }
 
     static boolean erode(ServerLevel l,BlockPos water,Waters.Flow flow,long now) {
-        if (flow==null || flow.pace()<.48 || !Waters.margin(l,water,4) || !source(l,water)
+        if (!Rule.EROSION.on() || flow==null || flow.pace()<Rule.EROSION_PACE.d() || !Waters.margin(l,water,4) || !source(l,water)
                 || !TerraVita.allowed(l,water,RIVER)) return false;
         Habitat h=Habitat.read(l,water);
         if (h!=null && (h.nextBank>now || h.sediment.size()>=4 || h.sediment.containsKey(water))) return false;
@@ -56,10 +57,11 @@ final class Riverbed {
             if (!safe || !clear(l,bank)) continue;
             if (!l.setBlock(bank,Blocks.WATER.defaultBlockState(),Block.UPDATE_ALL)) continue;
             Habitat data=Habitat.edit(l,water);
-            data.nextBank=now+3*Flora.DAY;
+            data.nextBank=now+Rule.EROSION_DELAY.i()*Flora.DAY;
             data.sediment.put(water,new Habitat.Load(material==Blocks.GRASS_BLOCK?Blocks.DIRT:material,now+80,0));
             Waters.invalidate(bank);
             eroded++;
+            Callbacks.emit(l,bank,ERODED,null,1);
             return true;
         }
         return false;
@@ -89,6 +91,7 @@ final class Riverbed {
         SiteModel.change(l,at,0,0,true);
         Soils.amend(l,at,.14f,.055f,.018f);
         deposited++;
+        Callbacks.emit(l,at,DEPOSITED,null,1);
         return true;
     }
 
@@ -96,7 +99,7 @@ final class Riverbed {
         if (now<load.next() || !TerraVita.allowed(l,at,RIVER)) return;
         Waters.Flow flow=Waters.flow(l,at,false);
         if (flow==null) return;
-        if ((flow.mean()<.42 || load.distance()>=64) && load.distance()>0 && bar(l,at,load)) return;
+        if ((flow.mean()<Rule.BAR_PACE.d() || load.distance()>=Rule.BAR_DISTANCE.i()) && load.distance()>0 && bar(l,at,load)) return;
         BlockPos target=null;
         double best=0;
         for (var d:Woodland.SIDES) {

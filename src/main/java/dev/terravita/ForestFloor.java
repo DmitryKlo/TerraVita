@@ -12,7 +12,6 @@ final class ForestFloor {
     static long piles,composted;
     static double carbon;
     private static final int LIMIT=192;
-    private static final float FOOD=.0045f, HUMUS=.014f;
 
     static void register(ServerLevel l,BlockPos at,int stage) {
         if (!TerraVita.allowed(l,at,DECAY) || !TerraVita.allowed(l,at.below(),DECAY)) return;
@@ -73,10 +72,10 @@ final class ForestFloor {
         var soil=at.below();
         if (m==null || m.visible() || !TerraVita.allowed(l,at,DECAY) || !TerraVita.allowed(l,soil,DECAY)) return;
         float mass=m.mass()*(1-m.rot());
-        if (Soils.amend(l,soil,0,mass*FOOD,mass*HUMUS).isEmpty()) return;
+        if (Soils.amend(l,soil,0,mass*Rule.LITTER_FOOD.f(),mass*Rule.LITTER_MASS.f()).isEmpty()) return;
         h.mulch.remove(at);
         composted++;
-        carbon+=mass*HUMUS;
+        carbon+=mass*Rule.LITTER_MASS.f();
     }
 
     // Meltwater washing through living leaves carries a small fraction of a
@@ -92,7 +91,7 @@ final class ForestFloor {
         var h=Habitat.read(l,soil);
         if (h!=null && h.placed.contains(soil) || Soils.ground(chunk.getBlockState(soil))==null ||
                 !TerraVita.allowed(l,soil,DECAY)) return;
-        if (Soils.amend(l,soil,0,FOOD/16,HUMUS/16).isPresent()) carbon+=HUMUS/16;
+        if (Soils.amend(l,soil,0,Rule.LITTER_FOOD.f()*Rule.THAW.f(),Rule.LITTER_MASS.f()*Rule.THAW.f()).isPresent()) carbon+=Rule.LITTER_MASS.f()*Rule.THAW.f();
     }
 
     static void decompose(ServerLevel l,Habitat h,BlockPos at,long now) {
@@ -114,8 +113,8 @@ final class ForestFloor {
         float speed=(.025f+.105f*moisture)*(.19f+.95f*warmth);
         float newRot=Math.min(1,m.rot()+speed*(now-m.last())/Flora.DAY);
         float mass=(newRot-m.rot())*m.mass();
-        if (Soils.amend(l,ground,0,mass*FOOD,mass*HUMUS).isEmpty()) return;
-        carbon+=mass*HUMUS;
+        if (Soils.amend(l,ground,0,mass*Rule.LITTER_FOOD.f(),mass*Rule.LITTER_MASS.f()).isEmpty()) return;
+        carbon+=mass*Rule.LITTER_MASS.f();
         if (newRot>=1) {
             composted++;
             if (m.visible()) l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);

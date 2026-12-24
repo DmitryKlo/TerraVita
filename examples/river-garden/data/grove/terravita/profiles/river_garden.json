@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "priority": 10,
+  "settings": {
+    "litter.nutrients": 0.006,
+    "bees.flowersPerBee": 7
+  },
+  "species": {
+    "grove:pink_birch": {
+      "template": "terravita:birch",
+      "natural": true,
+      "stem": "minecraft:birch_log",
+      "foliage": "minecraft:cherry_leaves",
+      "minMoisture": 0.2,
+      "minNutrients": 0.18,
+      "minLight": 8,
+      "dispersal": "stream",
+      "growthRate": 1.2,
+      "size": 1.15,
+      "height": 1.1,
+      "branching": 1.2,
+      "minCrown": 6,
+      "maxCrown": 7,
+      "substrates": ["#minecraft:dirt", "minecraft:calcite"],
+      "excludeBiomes": ["minecraft:desert"],
+      "maturityDays": 7,
+      "lifespanDays": 140,
+      "nectar": true,
+      "flowering": ["spring", "summer"]
+    },
+    "grove:meadow_daisy": {
+      "template": "terravita:sedge",
+      "foliage": "minecraft:oxeye_daisy",
+      "minMoisture": 0.15,
+      "minNutrients": 0.12,
+      "dispersal": "wind",
+      "nectar": true,
+      "flowering": ["spring", "summer"]
+    }
+  },
+  "items": {
+    "minecraft:pink_petals": "grove:pink_birch",
+    "minecraft:oxeye_daisy": "grove:meadow_daisy"
+  },
+  "biomes": {
+    "minecraft:forest": {
+      "temperatureOffset": 1.5,
+      "moistureOffset": 0.03
+    }
+  },
+  "soils": {
+    "minecraft:calcite": {
+      "drainage": 0.42,
+      "nutrients": 0.72,
+      "organicMatter": 0.35,
+      "ph": 6.8
+    }
+  }
+}

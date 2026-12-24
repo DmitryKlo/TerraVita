@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="Unspecified"
 [[mods]]
 modId="terravita"
-version="0.2.2"
+version="0.3.0"
 displayName="TerraVita"
 description="Living forests, seasonal leaf litter, river dispersal and soil fertility."
 [[dependencies.terravita]]

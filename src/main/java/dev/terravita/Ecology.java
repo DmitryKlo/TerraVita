@@ -42,7 +42,7 @@ final class Ecology {
     }
     static void global(ServerLevel l,long now) {
         if (!strikes.isEmpty()) Woodland.lightning(l,strikes.remove());
-        if (TerraVita.beesOnly && now%20==0 && !l.players().isEmpty() && !SeedJournal.of(l).introduced)
+        if (Rule.NESTS.on() && TerraVita.beesOnly && now%20==0 && !l.players().isEmpty() && !SeedJournal.of(l).introduced)
             Wildlife.introduce(l,l.players().getFirst().blockPosition());
         if (now%100==0) cuts.values().removeIf(c->c.tick<now);
     }
@@ -80,8 +80,8 @@ final class Ecology {
     }
 
     static int yieldBonus(Patch.Plant tree,int size,Habitat.Vital vital) {
-        if (!tree.woody() || size<6 || vital!=null && (vital.fire!=0 || vital.beetles>.6)) return 0;
-        return Math.clamp((int)Math.round((1+(size-6)/4.)*(1-.7*Math.pow(tree.ageFraction(),4))),1,3);
+        if (Rule.LOG_BONUS.i()==0 || !tree.woody() || size<6 || vital!=null && (vital.fire!=0 || vital.beetles>.6)) return 0;
+        return Math.clamp((int)Math.round((1+(size-6)/4.)*(1-.7*Math.pow(tree.ageFraction(),4))),1,Rule.LOG_BONUS.i());
     }
     static void beforeCut(BlockEvent.BreakEvent e) {
         if (!TerraVita.active || TerraVita.paused || !(e.getLevel() instanceof ServerLevel l) ||

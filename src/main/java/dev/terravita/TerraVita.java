@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -37,6 +36,7 @@ public final class TerraVita {
         bus.addListener(SeasonSync::register);
         var events=NeoForge.EVENT_BUS;
         events.addListener(this::starting);
+        events.addListener(Rules::sync);
         events.addListener(this::stopped);
         events.addListener(this::load);
         events.addListener(this::unload);
@@ -57,15 +57,17 @@ public final class TerraVita {
         WinterCover.reset();
         inspected=maxQueue=ticks=0;
         paused=false;
+        Rules.start(event.getServer());
         Ecology.start(event.getServer());
         TestMode.start(event.getServer());
         NaturalTrees.reset(event.getServer());
-        unverifiedClaims=List.of("ftbchunks","openpartiesandclaims","flan","cadmus","yet_another_claim_mod")
-                .stream().anyMatch(ModList.get()::isLoaded);
+        unverifiedClaims=Integrations.start(event.getServer());
     }
     private void stopped(ServerStoppedEvent event) {
         active=beesOnly=false;
         NaturalTrees.reset(null);
+        Integrations.reset();
+        Rules.stop();
         loaded.clear(); discovery.clear(); Waters.reset();
         SeasonalFoliage.reset();
         WinterCover.reset();
@@ -118,8 +120,8 @@ public final class TerraVita {
         LevelChunk chunk=Patch.loaded(level,pos);
         if (chunk==null) return false;
         Patch data=Patch.existing(chunk);
-        return (data==null || !data.protectedArea) &&
-                !NeoForge.EVENT_BUS.post(new HabitatEditEvent(level,pos,change)).isCanceled();
+        return (data==null || !data.protectedArea) && Integrations.allowed(level,pos,change) &&
+                !Callbacks.post(new HabitatEditEvent(level,pos,change)).isCanceled();
     }
 
     private void interact(PlayerInteractEvent.RightClickBlock e) {
@@ -159,7 +161,7 @@ public final class TerraVita {
         TestMode.nearby(level,now,start);
         int scanned=Math.min(loaded.size(),TestMode.speed>1?96:48), work=0;
         maxQueue=Math.max(maxQueue,loaded.size());
-        for (int i=0; i<scanned && work<(TestMode.speed>1?32:12) && !loaded.isEmpty(); i++) {
+        for (int i=0; i<scanned && work<(TestMode.speed>1?Rule.FAST_VISITS.i():Rule.VISITS.i()) && !loaded.isEmpty(); i++) {
             long key=loaded.removeFirst();
             loaded.add(key);
             if (visit(level,key,now)) work++;
@@ -176,7 +178,7 @@ public final class TerraVita {
             if (chunk==null) return false;
             Patch p=Patch.existing(chunk);
             if (p!=null && p.protectedArea) { TestMode.forget(key); return false; }
-            if (p==null || !p.forestSurveyed) {
+            if (Rule.NATURAL.on() && (p==null || !p.forestSurveyed)) {
                 NaturalTrees.visit(level,chunk,p,key);
                 p=Patch.existing(chunk);
             }
@@ -193,8 +195,8 @@ public final class TerraVita {
                     discovery.put(key,now+level.random.nextInt(2400)+1L);
                 } else {
                     discovery.put(key,next);
-                    Riverbed.survey(level,chunk,now);
-                    if ((p==null || p.nextWild<=now) && (p==null || p.plants.size()<Flora.CAP)) {
+                    if (Rule.EROSION.on()) Riverbed.survey(level,chunk,now);
+                    if (Rule.PIONEERS.on() && (p==null || p.nextWild<=now) && (p==null || p.plants.size()<Rule.MAX_PLANTS.i())) {
                         Dispersal.pioneer(level,chunk);
                         Patch after=Patch.existing(chunk);
                         if (after!=null) after.nextWild=next;
@@ -213,7 +215,8 @@ public final class TerraVita {
             var roots=new ArrayList<>(p.plants.keySet());
             for (int j=0;j<Math.min(n,TestMode.speed>1?4:2);j++) {
                 BlockPos pos=roots.get(Math.floorMod(p.cursor++,n));
-                Flora.grow(level,pos,p.plants.get(pos));
+                var plant=p.plants.get(pos);
+                if (plant!=null) Flora.grow(level,pos,plant);
             }
         }
         int handled=0;

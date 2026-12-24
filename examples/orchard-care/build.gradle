@@ -1,0 +1,27 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+group = 'example.orchard'
+version = '1.0.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge { version = '21.1.268' }
+
+repositories {
+    // The first path is in the SDK. The second is for a source checkout.
+    maven { url = uri('../../repository') }
+    maven { url = uri('../../build/repository') }
+}
+dependencies {
+    compileOnly 'dev.terravita:terravita-api:0.3.0'
+}
+sourceSets.main {
+    java.srcDirs = ['java']
+    resources.srcDirs = ['resources']
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

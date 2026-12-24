@@ -1,5 +1,8 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
+import dev.terravita.api.PlantingEvent;
+import dev.terravita.api.TerraVitaApi.PlantingResult;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.tags.BiomeTags;
@@ -10,7 +13,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 final class Dispersal {
-    static final int CAP=48;
     static long released, germinated, lost, settled, moved;
     static void reset() { released=germinated=lost=settled=moved=0; }
 
@@ -25,10 +27,12 @@ final class Dispersal {
     }
 
     static void release(ServerLevel level,BlockPos parent,Species s) {
+        if (!Rule.REPRODUCE.on() || !s.plantable() ||
+                (s.profile().seeds()<1 && level.random.nextDouble()>=s.profile().seeds())) return;
         Soils.Shore shore=Soils.shore(level,parent);
         if (shore.water()!=null && s.traits().vector()==Species.Vector.STREAM)
-            offer(level,shore.water(),s,parent.asLong(),s.tree()?10:3,false);
-        for (int i=0;i<4;i++) {
+            offer(level,shore.water(),s,parent.asLong(),s.tree()?Rule.STREAM_TREE.i():Rule.STREAM_HERB.i(),false);
+        for (int i=0;i<Rule.SEED_ATTEMPTS.i();i++) {
             int radius=switch(s.traits().vector()) {
                 case WIND->s.tree()?16:9;
                 case ANIMAL->s.tree()?5:3;
@@ -44,23 +48,27 @@ final class Dispersal {
     }
 
     static boolean marked(ServerLevel level,BlockPos pos,Species s,int count) {
-        if (!offer(level,pos,s,pos.asLong(),count,false)) return false;
-        SeedJournal.of(level).mark(pos,Patch.existing(Patch.loaded(level,pos)).seeds.get(pos),count);
-        return true;
+        return offer(level,pos,s,pos.asLong(),count,false,true);
     }
 
     static boolean offer(ServerLevel level,BlockPos pos,Species s,long origin,int count,boolean ashore) {
-        if (count<1 || count>128 || !s.available() || (!ashore && !Waters.open(level,pos))) return false;
+        return offer(level,pos,s,origin,count,ashore,false);
+    }
+
+    private static boolean offer(ServerLevel level,BlockPos pos,Species s,long origin,int count,boolean ashore,boolean marked) {
+        if (count<1 || count>128 || !s.plantable() || (!ashore && !Waters.open(level,pos))) return false;
         long now=level.getGameTime();
         Patch.Seeds lot=new Patch.Seeds(s,origin,now,count,now+(ashore?1200:20),ashore);
         if (!deposit(level,pos,lot)) return false;
+        if (marked) SeedJournal.of(level).mark(pos,Patch.existing(Patch.loaded(level,pos)).seeds.get(pos),count);
         released+=count;
+        Callbacks.emit(level,pos,SEEDS_RELEASED,s,count);
         return true;
     }
 
     private static boolean deposit(ServerLevel level,BlockPos pos,Patch.Seeds lot) {
         LevelChunk chunk=Patch.loaded(level,pos);
-        if (chunk==null) return false;
+        if (chunk==null || !TerraVita.allowed(level,pos,dev.terravita.api.HabitatEditEvent.Kind.GROW)) return false;
         Patch p=Patch.existing(chunk);
         if (p!=null) {
             Patch.Seeds old=p.seeds.get(pos);
@@ -69,7 +77,7 @@ final class Dispersal {
                         || old.ashore()!=lot.ashore() || old.count()+lot.count()>128) return false;
                 lot=new Patch.Seeds(lot.species(),lot.origin(),lot.born(),lot.count()+old.count(),
                         Math.max(lot.next(),old.next()),lot.ashore(),Math.max(lot.accelerated(),old.accelerated()));
-            } else if (p.seeds.size()>=CAP) return false;
+            } else if (p.seeds.size()>=Rule.SEED_CAP.i()) return false;
         }
         Patch.edit(chunk).seeds.put(pos.immutable(),lot);
         return true;
@@ -82,19 +90,21 @@ final class Dispersal {
         if (now<lot.next()) return;
         LevelChunk chunk=Patch.loaded(level,at);
         if (chunk==null || chunk.getData(Patch.TYPE).seeds.get(at)!=lot) return;
-        if (lot.age(now)>Flora.DAY*12 || !lot.species().available()) {
+        if (!lot.species().available() || !TerraVita.allowed(level,at,dev.terravita.api.HabitatEditEvent.Kind.GROW)) return;
+        if (lot.age(now)>Flora.DAY*Rule.SEED_DAYS.i()) {
             SeedJournal.of(level).finish(lot,at,0);
             lost+=lot.count();
             Patch.edit(chunk).seeds.remove(at);
             return;
         }
         if (lot.ashore()) {
-            if ((Waters.season(level)!=Waters.Season.WINTER || lot.species()==Species.FROSTED_GRASS)
-                    && Flora.plant(level,at,lot.species())) {
+            if ((Waters.season(level)!=Waters.Season.WINTER || lot.species().form==Species.Form.FROSTED_GRASS)
+                    && Flora.plant(level,at,lot.species(),PlantingEvent.Cause.GERMINATION)) {
                 SeedJournal.of(level).finish(lot,at,1);
                 germinated++;
                 lost+=lot.count()-1;
                 Patch.edit(chunk).seeds.remove(at);
+                Callbacks.emit(level,at,GERMINATED,lot.species(),1);
             } else retry(chunk,at,lot,lot.count(),now+1200);
             return;
         }
@@ -173,18 +183,18 @@ final class Dispersal {
         var season=Waters.season(level);
         boolean wantsTree=level.random.nextFloat()<.18f+.32f*habitat.succession();
         var biome=level.getBiome(soil);
-        var neighbours=EnumSet.noneOf(Species.class);
+        var neighbours=new HashSet<Species>();
         if (wantsTree) Habitat.visit(level,soil,24,(root,p)->{
             if (p.woody()) neighbours.add(p.species());
         });
         List<Species> choices=new ArrayList<>();
-        for (Species s:Species.values()) {
-            if (s.tree()!=wantsTree || !s.available() || (season==Waters.Season.WINTER && s!=Species.FROSTED_GRASS)) continue;
-            if (s.limitation(level,soil,reading)!=null || habitat.temperature()<s.traits().low()
+        for (Species s:Species.all()) {
+            if (s.tree()!=wantsTree || !s.accepts(level,soil) || !s.profile().pioneer() || (season==Waters.Season.WINTER && s.form!=Species.Form.FROSTED_GRASS)) continue;
+            if (s.site(level,soil,reading)!=PlantingResult.READY || habitat.temperature()<s.traits().low()
                     || habitat.temperature()>s.traits().high()) continue;
-            if (!s.tree() && s.light>=9 && habitat.canopy()>.5) continue;
+            if (!s.tree() && s.light()>=9 && habitat.canopy()>.5) continue;
             if (s.tree() && !neighbours.contains(s)) {
-                boolean nativeClimate=switch(s) {
+                boolean nativeClimate=switch(s.form) {
                     case ACACIA -> biome.is(BiomeTags.IS_SAVANNA);
                     case JUNGLE -> biome.is(BiomeTags.IS_JUNGLE);
                     case MANGROVE -> biome.is(Biomes.MANGROVE_SWAMP);
@@ -196,21 +206,21 @@ final class Dispersal {
                 };
                 if (!nativeClimate) continue;
             }
-            if (habitat.succession()<.25 && (s==Species.CLOVER || s==Species.SEDGE || s==Species.ALDER))
+            if (habitat.succession()<.25 && (s.form==Species.Form.CLOVER || s.form==Species.Form.SEDGE || s.form==Species.Form.ALDER))
                 for (int i=0;i<3;i++) choices.add(s);
-            if (habitat.succession()>.45 && (s==Species.MAPLE || s==Species.CEDAR || s==Species.IVY))
+            if (habitat.succession()>.45 && (s.form==Species.Form.MAPLE || s.form==Species.Form.CEDAR || s.form==Species.Form.IVY))
                 for (int i=0;i<5;i++) choices.add(s);
-            if ((s==Species.WILLOW || s==Species.ALDER || s==Species.SEDGE)
+            if ((s.form==Species.Form.WILLOW || s.form==Species.Form.ALDER || s.form==Species.Form.SEDGE)
                     && reading.heightAboveWater()==Integer.MAX_VALUE) continue;
             choices.add(s);
             if (neighbours.contains(s)) for (int i=0;i<4;i++) choices.add(s);
             // Fresh banks favour pioneers, established humus favours a second canopy.
-            if (s==Species.WILLOW && reading.moisture()>.68) choices.add(s);
-            if ((s==Species.MAPLE || s==Species.RED_MAPLE) && reading.organicMatter()>.52) {
+            if (s.form==Species.Form.WILLOW && reading.moisture()>.68) choices.add(s);
+            if ((s.form==Species.Form.MAPLE || s.form==Species.Form.RED_MAPLE) && reading.organicMatter()>.52) {
                 choices.add(s);
                 choices.add(s);
             }
         }
-        if (!choices.isEmpty()) Flora.plant(level,soil,choices.get(level.random.nextInt(choices.size())));
+        if (!choices.isEmpty()) Flora.plant(level,soil,choices.get(level.random.nextInt(choices.size())),PlantingEvent.Cause.PIONEER);
     }
 }

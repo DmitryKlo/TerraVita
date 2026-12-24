@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Unspecified"
+[[mods]]
+modId="orchardcare"
+version="1.0.0"
+displayName="Orchard Care"
+[[dependencies.orchardcare]]
+modId="terravita"
+type="required"
+versionRange="[0.3.0,)"
+ordering="AFTER"
+side="SERVER"

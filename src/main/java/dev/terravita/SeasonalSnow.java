@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.ServerLevelData;
 /** Extra seasonal samples only in ticking chunks. Never replay an entire world tick. */
 final class SeasonalSnow {
     private static final int SIDE=7, AREA=SIDE*SIDE;
-    private static final int MAX_CHUNKS=196, MAX_SAMPLES=1024, MAX_EDITS=160;
+    private static final int MAX_CHUNKS=196;
     private static final long TIME_NS=1_500_000L;
     private static final LongOpenHashSet visited=new LongOpenHashSet();
     private static final RandomSource random=RandomSource.create();
@@ -54,7 +54,7 @@ final class SeasonalSnow {
         double rate=Math.max(cold,warm);
         if (rate==0) return;
         int slots=Math.min(MAX_CHUNKS,players*AREA);
-        double quota=Math.min(rate,MAX_SAMPLES/(double)slots);
+        double quota=Math.min(rate,Rule.WEATHER.i()/(double)slots);
         int checked=0,changed=0;
         long end=System.nanoTime()+TIME_NS;
         visited.clear();
@@ -76,7 +76,7 @@ final class SeasonalSnow {
                 double roll=random.nextDouble()*rate;
                 samples++;
                 if (sample(level,chunk,patch,col&15,col>>4,roll<cold,roll<warm,snowing?layers:0)) changed++;
-                if (++checked>=MAX_SAMPLES || changed>=MAX_EDITS) return;
+                if (++checked>=Rule.WEATHER.i() || changed>=Rule.WEATHER_EDITS.i()) return;
             }
             if (System.nanoTime()>=end) return;
         }

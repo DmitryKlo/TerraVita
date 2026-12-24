@@ -70,7 +70,7 @@ final class Habitat {
                 Patch p=Patch.existing(l.getChunkSource().getChunkNow(x,z));
                 if (p==null) continue;
                 for (var e:p.plants.entrySet()) if (e.getKey().distSqr(center)<=range*range &&
-                        !p.habitat.covered.containsKey(e.getKey()))
+                        e.getValue().species().available() && !p.habitat.covered.containsKey(e.getKey()))
                     visitor.accept(e.getKey(),e.getValue());
             }
     }

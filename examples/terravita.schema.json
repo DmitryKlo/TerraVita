@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TerraVita profile (format 1)",
+  "description": "Use lowercase enum values. The server also checks installed content, constraints across fields and layer order.",
+  "required": ["format"],
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string"},
+    "format": {"const": 1},
+    "requires": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}
+    },
+    "priority": {"type": "integer", "minimum": -10000, "maximum": 10000, "default": 0},
+    "settings": {"$ref": "#/$defs/settings"},
+    "species": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/species"}
+    },
+    "items": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/id"}
+    },
+    "soils": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/soil"}
+    },
+    "biomes": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/climate"}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "maxLength": 255},
+    "selectors": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$", "maxLength": 256}
+    },
+    "soil": {
+      "type": "object",
+      "properties": {
+        "drainage": {"type": "number", "minimum": 0, "maximum": 1},
+        "nutrients": {"type": "number", "minimum": 0, "maximum": 1},
+        "organicMatter": {"type": "number", "minimum": 0, "maximum": 1},
+        "ph": {"type": "number", "minimum": 3.5, "maximum": 8.7}
+      },
+      "additionalProperties": false
+    },
+    "climate": {
+      "type": "object",
+      "properties": {
+        "temperatureOffset": {"type": "number", "minimum": -50, "maximum": 50},
+        "moistureOffset": {"type": "number", "minimum": -1, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "species": {
+      "type": "object",
+      "properties": {
+        "template": {"type": "string", "pattern": "^terravita:[a-z0-9_]+$", "description": "Built-in form required when introducing a new id."},
+        "stem": {"$ref": "#/$defs/id"},
+        "foliage": {"$ref": "#/$defs/id"},
+        "enabled": {"type": "boolean"},
+        "pioneer": {"type": "boolean"},
+        "natural": {"type": "boolean"},
+        "evergreen": {"type": "boolean"},
+        "nectar": {"type": "boolean"},
+        "minMoisture": {"type": "number", "minimum": 0.001, "maximum": 1},
+        "minNutrients": {"type": "number", "minimum": 0.001, "maximum": 1},
+        "minLight": {"type": "integer", "minimum": 0, "maximum": 15},
+        "minTemperature": {"type": "integer", "minimum": -100, "maximum": 100},
+        "maxTemperature": {"type": "integer", "minimum": -100, "maximum": 100},
+        "minPh": {"type": "number", "minimum": 0, "maximum": 14},
+        "maxPh": {"type": "number", "minimum": 0, "maximum": 14},
+        "resistance": {"type": "number", "minimum": 0, "maximum": 1},
+        "growthRate": {"type": "number", "minimum": 0.01, "maximum": 16},
+        "size": {"type": "number", "minimum": 0.5, "maximum": 3},
+        "height": {"type": "number", "minimum": 0.5, "maximum": 2},
+        "branching": {"type": "number", "minimum": 0.1, "maximum": 4},
+        "minCrown": {"type": "integer", "minimum": 3, "maximum": 12},
+        "maxCrown": {"type": "integer", "minimum": 3, "maximum": 12},
+        "seedChance": {"type": "number", "minimum": 0, "maximum": 1},
+        "maturityDays": {"type": "integer", "minimum": 1, "maximum": 9999},
+        "lifespanDays": {"type": "integer", "minimum": 2, "maximum": 10000},
+        "flowering": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["spring", "summer", "autumn", "winter"]}
+        },
+        "dispersal": {"enum": ["stream", "wind", "animal", "local"]},
+        "biomes": {"$ref": "#/$defs/selectors"},
+        "excludeBiomes": {"$ref": "#/$defs/selectors"},
+        "substrates": {"$ref": "#/$defs/selectors"}
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "animals.grazing": {"type": "boolean", "default": true, "description": "Enable eating plants and carrying seeds"},
+        "animals.grazingCooldownTicks": {"type": "integer", "minimum": 20, "maximum": 24000, "default": 800, "description": "Ticks between eating and returning seeds to the ground"},
+        "animals.nutrients": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.026, "description": "Nutrients added by droppings"},
+        "animals.organicMatter": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.065, "description": "Organic matter added by droppings"},
+        "animals.restTicks": {"type": "integer", "minimum": 20, "maximum": 24000, "default": 1400, "description": "Ticks before feeding again after depositing seeds"},
+        "bees.autumnEffort": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.32, "description": "Autumn activity factor"},
+        "bees.broodReserve": {"type": "number", "minimum": 10, "maximum": 4096, "default": 34.0, "description": "Minimum food reserve for brood"},
+        "bees.flowerRadius": {"type": "integer", "minimum": 1, "maximum": 24, "default": 9, "description": "Wild flower search radius in blocks"},
+        "bees.flowersPerBee": {"type": "integer", "minimum": 1, "maximum": 64, "default": 6, "description": "Flowers needed to sustain each additional bee"},
+        "bees.localLimit": {"type": "integer", "minimum": 2, "maximum": 48, "default": 6, "description": "Population limit for the local 48-block census"},
+        "bees.nectarPerFlower": {"type": "number", "minimum": 0, "maximum": 4, "default": 0.34, "description": "Food from a flower before light and competition"},
+        "bees.nestSpacing": {"type": "integer", "minimum": 8, "maximum": 64, "default": 32, "description": "Nest exclusion radius and food competition range"},
+        "bees.nestsPerArea": {"type": "integer", "minimum": 1, "maximum": 16, "default": 2, "description": "Managed nest ceiling within 64 blocks when placing a nest"},
+        "bees.newNests": {"type": "boolean", "default": true, "description": "Allow founding new managed bee nests"},
+        "bees.pollinationDays": {"type": "integer", "minimum": 1, "maximum": 30, "default": 2, "description": "Duration of pollination in days"},
+        "bees.rainEffort": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.4, "description": "Rain adjustment to food gathering"},
+        "bees.storage": {"type": "number", "minimum": 12, "maximum": 4096, "default": 132.0, "description": "Maximum colony food store"},
+        "bees.swarmCooldownDays": {"type": "integer", "minimum": 1, "maximum": 365, "default": 12, "description": "Swarming cooldown in days"},
+        "bees.swarmReserve": {"type": "number", "minimum": 24, "maximum": 4096, "default": 48.0, "description": "Minimum food reserve for swarming"},
+        "bees.upkeep": {"type": "number", "minimum": 0.01, "maximum": 8, "default": 0.56, "description": "Food consumed per worker per 2,400 ecological ticks at full effort"},
+        "bees.winterEffort": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.06, "description": "Winter food expenditure factor"},
+        "budget.chunkVisits": {"type": "integer", "minimum": 1, "maximum": 48, "default": 12, "description": "Chunk visit budget per normal tick"},
+        "budget.fastChunkVisits": {"type": "integer", "minimum": 1, "maximum": 96, "default": 32, "description": "Chunk visit budget at accelerated speed"},
+        "budget.fastFoliageEdits": {"type": "integer", "minimum": 1, "maximum": 4096, "default": 384, "description": "Seasonal foliage edit budget at accelerated speed"},
+        "budget.foliageEdits": {"type": "integer", "minimum": 1, "maximum": 4096, "default": 48, "description": "Seasonal foliage edit budget per normal tick"},
+        "budget.snowEdits": {"type": "integer", "minimum": 1, "maximum": 4096, "default": 384, "description": "Surface snow and ice change budget"},
+        "budget.weatherEdits": {"type": "integer", "minimum": 1, "maximum": 4096, "default": 160, "description": "Weather block change budget per tick"},
+        "budget.weatherSamples": {"type": "integer", "minimum": 1, "maximum": 4096, "default": 1024, "description": "Weather sample budget per tick"},
+        "climate.altitudeCooling": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.095, "description": "Cooling per block above sea level"},
+        "climate.temperatureOffset": {"type": "number", "minimum": -50, "maximum": 50, "default": 0.0, "description": "Temperature offset in model degrees Celsius"},
+        "fire.durationTicks": {"type": "integer", "minimum": 20, "maximum": 24000, "default": 160, "description": "Duration of a burning plant in ticks"},
+        "fire.ignition": {"type": "boolean", "default": true, "description": "Allow new ecological fires"},
+        "fire.spreadRate": {"type": "number", "minimum": 0, "maximum": 10, "default": 1.0, "description": "Fire spread probability multiplier"},
+        "health.beetleRadius": {"type": "integer", "minimum": 1, "maximum": 48, "default": 12, "description": "Bark beetle spread radius in blocks"},
+        "health.beetleRisk": {"type": "number", "minimum": 0, "maximum": 10, "default": 1.0, "description": "Bark beetle infection and spread multiplier"},
+        "health.diseaseRate": {"type": "number", "minimum": 0, "maximum": 10, "default": 1.0, "description": "Disease progression multiplier in damp conditions"},
+        "litter.canopyMeltFraction": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.0625, "description": "Fraction of a litter unit per canopy snow layer melted"},
+        "litter.nutrients": {"type": "number", "minimum": 0, "maximum": 0.05, "default": 0.0045, "description": "Nutrients per unit of decomposed leaf litter"},
+        "litter.organicMatter": {"type": "number", "minimum": 0, "maximum": 0.05, "default": 0.014, "description": "Organic matter per unit of decomposed leaf litter"},
+        "plants.herbStressDays": {"type": "integer", "minimum": 1, "maximum": 365, "default": 2, "description": "Stress limit for herbs in days"},
+        "plants.perChunk": {"type": "integer", "minimum": 1, "maximum": 256, "default": 26, "description": "Limit new plantings and germination by roots per chunk"},
+        "plants.pioneers": {"type": "boolean", "default": true, "description": "Allow spontaneous colonisation of empty ground"},
+        "plants.reproduction": {"type": "boolean", "default": true, "description": "Allow plants to produce seed batches"},
+        "plants.treeSpacing": {"type": "integer", "minimum": 1, "maximum": 16, "default": 5, "description": "Minimum distance between tree roots in blocks"},
+        "rivers.bankCooldownDays": {"type": "integer", "minimum": 1, "maximum": 365, "default": 3, "description": "Days between bank changes in one chunk"},
+        "rivers.depositionDistance": {"type": "integer", "minimum": 1, "maximum": 1024, "default": 64, "description": "Travel distance after which deposition is attempted even in fast water"},
+        "rivers.depositionSpeed": {"type": "number", "minimum": 0, "maximum": 32, "default": 0.42, "description": "Deposit below this mean current speed"},
+        "rivers.erosion": {"type": "boolean", "default": true, "description": "Allow new riverbank erosion"},
+        "rivers.erosionSpeed": {"type": "number", "minimum": 0, "maximum": 32, "default": 0.48, "description": "Minimum local current speed for erosion"},
+        "rivers.flowSamplesPerTick": {"type": "integer", "minimum": 1, "maximum": 128, "default": 12, "description": "Shared Dynamic Waters sample budget per tick"},
+        "seeds.herbRiverBatch": {"type": "integer", "minimum": 0, "maximum": 128, "default": 3, "description": "River batch size for herbs"},
+        "seeds.landAttempts": {"type": "integer", "minimum": 0, "maximum": 32, "default": 4, "description": "Land dispersal attempts per release"},
+        "seeds.lifetimeDays": {"type": "integer", "minimum": 1, "maximum": 365, "default": 12, "description": "Seed lifetime in days"},
+        "seeds.lotsPerChunk": {"type": "integer", "minimum": 1, "maximum": 256, "default": 48, "description": "Maximum separate seed lots per chunk"},
+        "seeds.treeRiverBatch": {"type": "integer", "minimum": 0, "maximum": 128, "default": 10, "description": "River batch size for trees"},
+        "soil.decompositionRate": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.012, "description": "Daily exponential organic matter decomposition rate"},
+        "soil.nutrientReturn": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.55, "description": "Decomposed fraction converted to nutrients"},
+        "soil.phRecovery": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.035, "description": "Daily exponential pH recovery rate"},
+        "soil.rainMoisture": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.24, "description": "Rain contribution to equilibrium moisture"},
+        "soil.successionRate": {"type": "number", "minimum": 0, "maximum": 16, "default": 1.0, "description": "Habitat succession speed multiplier"},
+        "trees.adoptNatural": {"type": "boolean", "default": true, "description": "Discover existing trees automatically"},
+        "trees.growthRate": {"type": "number", "minimum": 0, "maximum": 16, "default": 1.0, "description": "Tree energy gain multiplier, zero suspends growth"},
+        "trees.maxBonusLogs": {"type": "integer", "minimum": 0, "maximum": 16, "default": 3, "description": "Extra logs when the base is harvested"},
+        "trees.maxFallenLogs": {"type": "integer", "minimum": 0, "maximum": 32, "default": 12, "description": "Maximum fallen trunk length in blocks"},
+        "trees.rootingTicks": {"type": "integer", "minimum": 1, "maximum": 24000, "default": 60, "description": "Minimum ticks before the first log"},
+        "trees.seedlingStressDays": {"type": "integer", "minimum": 1, "maximum": 365, "default": 5, "description": "Days of accumulated stress a seedling can survive"},
+        "trees.stepTicks": {"type": "integer", "minimum": 1, "maximum": 24000, "default": 40, "description": "Minimum ticks between growth steps on planted trees"},
+        "trees.stressDays": {"type": "integer", "minimum": 1, "maximum": 365, "default": 12, "description": "Stress limit for established trees in days"},
+        "wood.decayRate": {"type": "number", "minimum": 0, "maximum": 16, "default": 1.0, "description": "Deadwood decomposition speed multiplier"},
+        "wood.fungalBoost": {"type": "number", "minimum": 1, "maximum": 16, "default": 2.6, "description": "Extra decay multiplier when fungi are present"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

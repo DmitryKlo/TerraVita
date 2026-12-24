@@ -1,5 +1,6 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,10 +16,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import static dev.terravita.api.HabitatEditEvent.Kind.*;
 import static dev.terravita.BeePopulation.*;
+import static dev.terravita.api.EcosystemTags.*;
 
 final class Wildlife {
-    private static final BeeDiet DIET=BeeDiet.ACTIVE;
-    private static final int FORAGE=9;
+    static BeeDiet diet() {
+        return new BeeDiet(Rule.FLOWERS.i(),Rule.NECTAR.f(),Rule.FALL.f(),Rule.WINTER.f(),
+                Rule.RAIN_FLIGHT.f(),Rule.STORAGE.f(),Rule.BROOD.f(),Rule.UPKEEP.f());
+    }
     // Only an explicitly marked sanctuary gets a founder nest on first entry.
     static void introduce(ServerLevel l,BlockPos player) {
         for (int i=0;i<96;i++) {
@@ -33,7 +37,7 @@ final class Wildlife {
                 int count=0;
                 for (int dx=-3;dx<=3;dx++) for (int dz=-3;dz<=3;dz++) {
                     BlockPos flower=at.offset(dx,0,dz);
-                    if (count>=2*FLOWERS_PER_BEE || flower.distSqr(at)<4 || !l.getBlockState(flower).isAir()) continue;
+                    if (count>=2*Rule.FLOWERS.i() || flower.distSqr(at)<4 || !l.getBlockState(flower).isAir()) continue;
                     var state=(count%2==0?Blocks.DANDELION:Blocks.POPPY).defaultBlockState();
                     if (state.canSurvive(l,flower) && TerraVita.allowed(l,flower,GROW) &&
                             l.setBlock(flower,state,Block.UPDATE_ALL)) count++;
@@ -64,29 +68,32 @@ final class Wildlife {
         if (season==Waters.Season.WINTER) return blooms;
         Habitat.visit(l,center,16,(root,p)->{
             // Wind-pollinated grass, sedge and conifers cannot sustain a colony.
-            boolean nectar=switch(p.species()) {
-                case WILLOW, MAPLE, RED_MAPLE, CLOVER, IVY, CHERRY, PALE_CHERRY, ACACIA, AZALEA, MANGROVE -> true;
-                default -> false;
-            };
+            boolean nectar=p.species().profile().nectar();
             if (nectar && p.blooming() && p.species().flowers(season) &&
                     Flora.owned(l,root,root)) blooms.add(root);
         });
-        for (int x=-FORAGE;x<=FORAGE;x++) for (int z=-FORAGE;z<=FORAGE;z++) {
-            if (x*x+z*z>FORAGE*FORAGE) continue;
+        int radius=Rule.FORAGE.i();
+        for (int x=-radius;x<=radius;x++) for (int z=-radius;z<=radius;z++) {
+            if (x*x+z*z>radius*radius) continue;
             BlockPos q=center.offset(x,0,z);
             var chunk=Patch.loaded(l,q);
             if (chunk==null) continue;
             int y=chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,q.getX()&15,q.getZ()&15);
             q=new BlockPos(q.getX(),y+1,q.getZ());
-            if (Math.abs(y-center.getY())<10 && chunk.getBlockState(q).is(BlockTags.FLOWERS)
-                    && !Flora.owned(l,q,q)) blooms.add(q);
+            if (Math.abs(y-center.getY())>=10) continue;
+            // A flowering shrub with a collision shape can be the surface itself.
+            if (chunk.getBlockState(q).isAir() && chunk.getBlockState(q.below()).is(NECTAR_SOURCES)) q=q.below();
+            var surface=chunk.getBlockState(q);
+            var data=Patch.existing(chunk);
+            if ((surface.is(BlockTags.FLOWERS) || surface.is(NECTAR_SOURCES)) && !surface.is(NO_NECTAR)
+                    && (data==null || !data.owners.containsKey(q))) blooms.add(q);
         }
         return blooms;
     }
 
     static boolean bee(ServerLevel l,BlockPos at,BlockPos nest,BlockPos flower) {
         if (Patch.loaded(l,at)==null || !l.getBlockState(at).isAir()) return false;
-        if (census(l,nest).population()>=2*CAP) return false;
+        if (census(l,nest).population()>=Rule.BEE_CAP.i()) return false;
         Bee bee=EntityType.BEE.create(l);
         if (bee==null) return false;
         bee.moveTo(at.getX()+.5,at.getY()+.22,at.getZ()+.5,0,0);
@@ -98,10 +105,10 @@ final class Wildlife {
     }
 
     static boolean nest(ServerLevel l,BlockPos at,Direction face,BlockPos flower,BlockPos host,List<Bee> swarm) {
-        if (!Waters.margin(l,at,3) || !l.getBlockState(at).isAir() || !l.getBlockState(at.relative(face)).isAir()
-                || colonies(l,at,SPACING)>0 || colonies(l,at,64)>=2
+        if (!Rule.NESTS.on() || !Waters.margin(l,at,3) || !l.getBlockState(at).isAir() || !l.getBlockState(at.relative(face)).isAir()
+                || colonies(l,at,Rule.SPACING.i())>0 || colonies(l,at,64)>=Rule.NEST_CAP.i()
                 || census(l,at).population()+(swarm.isEmpty()?2:
-                        swarm.stream().filter(b->b.blockPosition().distSqr(at)>RANGE*RANGE).count())>2*CAP
+                        swarm.stream().filter(b->b.blockPosition().distSqr(at)>RANGE*RANGE).count())>Rule.BEE_CAP.i()
                 || !TerraVita.allowed(l,at,NEST) || !TerraVita.allowed(l,at.relative(face),NEST)) return false;
         var state=Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING,face);
         if (!l.isUnobstructed(state,at,net.minecraft.world.phys.shapes.CollisionContext.empty())
@@ -134,18 +141,19 @@ final class Wildlife {
             workers=swarm.size();
         }
         long now=l.getGameTime();
-        Habitat.edit(l,at).hives.put(at,new Habitat.Colony(now,BeeDiet.INITIAL,workers,now+12*Flora.DAY,host));
+        Habitat.edit(l,at).hives.put(at,new Habitat.Colony(now,BeeDiet.INITIAL,workers,now+Rule.SWARM_DAYS.i()*Flora.DAY,host));
         if (swarm.isEmpty()) founded++; else swarms++;
+        Callbacks.emit(l,at,NEST_FOUNDED,null,1);
         return true;
     }
 
     static boolean found(ServerLevel l,BlockPos root,List<Bee> swarm) {
-        if (!l.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
+        if (!Rule.NESTS.on() || !l.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
                 ((TestMode.speed==1 || !swarm.isEmpty()) && (!l.isDay() || l.isRaining()))
-                || colonies(l,root,SPACING-2)>0 || colonies(l,root,62)>=(swarm.isEmpty()?1:2)
+                || colonies(l,root,Rule.SPACING.i()-2)>0 || colonies(l,root,62)>=(swarm.isEmpty()?1:Rule.NEST_CAP.i())
                 || !healthyHost(l,root) || !TerraVita.allowed(l,root,NEST)) return false;
         var blooms=blossom(l,root);
-        if (blooms.size()<2*FLOWERS_PER_BEE) return false;
+        if (blooms.size()<2*Rule.FLOWERS.i()) return false;
         for (Direction d:Woodland.SIDES)
             if (nest(l,root.above().relative(d),d,blooms.getFirst(),root,swarm)) return true;
         return false;
@@ -157,11 +165,16 @@ final class Wildlife {
         if (migrating.size()<2) return false;
         List<BlockPos> trees=new ArrayList<>();
         Habitat.visit(l,from,60,(root,p)->{
-            if (p.woody() && p.blooming() && root.distSqr(from)>SPACING*SPACING) trees.add(root);
+            if (p.woody() && p.blooming() && root.distSqr(from)>Rule.SPACING.i()*Rule.SPACING.i()) trees.add(root);
         });
         Collections.shuffle(trees,new Random(l.random.nextLong()));
         for (int i=0;i<Math.min(6,trees.size());i++) if (found(l,trees.get(i),migrating)) return true;
         return false;
+    }
+
+    static void pollinate(ServerLevel l,BlockPos root,Species species,long now) {
+        Habitat.vital(l,root).pollinated=now+Rule.POLLEN_DAYS.i()*Flora.DAY;
+        Callbacks.emit(l,root,POLLINATED,species,1);
     }
 
     static void forage(ServerLevel l,BlockPos at,Habitat.Colony c,long now) {
@@ -185,15 +198,16 @@ final class Wildlife {
             count-=n;
         }
         var flowers=blossom(l,at);
-        int rivals=Math.max(1,colonies(l,at,SPACING));
+        int rivals=Math.max(1,colonies(l,at,Rule.SPACING.i()));
         var season=Waters.season(l);
         boolean winter=season==Waters.Season.WINTER,fall=season==Waters.Season.AUTUMN;
         // A vanilla night can span a whole accelerated year. Integrate the daily
         // light cycle in fast mode, but only launch flights in suitable weather.
         boolean flight=l.isDay() && !l.isRaining() && !winter;
         boolean fast=TestMode.speed>1;
-        float sun=fast?(l.isRaining()?DIET.rainy():.5f):(flight?1:0);
-        float stock=DIET.credit(c.stores(),count,flowers.size(),rivals,sun,fall,winter,now-c.last());
+        var diet=diet();
+        float sun=fast?(l.isRaining()?diet.rainy():.5f):(flight?1:0);
+        float stock=diet.credit(c.stores(),count,flowers.size(),rivals,sun,fall,winter,now-c.last());
         long next=c.split();
         if (stock<=0 && count==0) {
             collapse(l,at,hive,outside,false);
@@ -214,22 +228,22 @@ final class Wildlife {
                 BlockPos root=flowers.get(l.random.nextInt(flowers.size()));
                 var patch=Patch.existing(Patch.loaded(l,root));
                 if (patch!=null && patch.plants.containsKey(root) && TerraVita.allowed(l,root,GROW))
-                    Habitat.vital(l,root).pollinated=now+2*Flora.DAY;
+                    pollinate(l,root,patch.plants.get(root).species(),now);
                 l.sendParticles(ParticleTypes.HAPPY_VILLAGER,root.getX()+.5,root.getY()+1,root.getZ()+.5,2,.2,.3,.2,0);
             }
         }
-        if (flight && stock>=48 && DIET.supported(flowers.size(),rivals)>=4 && count==CAP &&
+        if (flight && stock>=Rule.SWARM.f() && diet.supported(flowers.size(),rivals)>=4 && count==CAP &&
                 now>=next && swarm(l,at,outside)) {
             count-=2;
             stock-=24;
-            next=now+12*Flora.DAY;
-        } else if (!winter && (flight || fast) && DIET.brood(stock,count,flowers.size(),rivals,fast?sun:.5f,fall)
+            next=now+Rule.SWARM_DAYS.i()*Flora.DAY;
+        } else if (!winter && (flight || fast) && diet.brood(stock,count,flowers.size(),rivals,fast?sun:.5f,fall)
                 && l.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
             boolean success=false;
             if (flight) {
                 Direction side=l.getBlockState(at).getValue(BeehiveBlock.FACING);
                 success=bee(l,at.relative(side),at,flowers.getFirst());
-            } else if (!hive.isFull() && census(l,at).population()<2*CAP) {
+            } else if (!hive.isFull() && census(l,at).population()<Rule.BEE_CAP.i()) {
                 // Vanilla AI runs in real time. A summer may pass entirely at night at x256.
                 // Rear a real occupant in the nest and let vanilla release it at dawn.
                 hive.storeBee(BeehiveBlockEntity.Occupant.create(0));
@@ -249,10 +263,15 @@ final class Wildlife {
             if (b.tickCount%20==0) checkHome(l,b);
             return;
         }
-        if (TerraVita.beesOnly || a.tickCount%100!=0 || !l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
-        if (a instanceof Sheep || a instanceof Cow || a instanceof Rabbit || a instanceof Goat || a instanceof Pig
-                || a instanceof Chicken || a instanceof Fox || a instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)
+        if (!Rule.GRAZE.on() || TerraVita.beesOnly || a.tickCount%100!=0 || !l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
+        if (a.getType().is(NO_GRAZING)) return;
+        if (a.getType().is(GRAZERS) || fruitEater(a) || a instanceof Sheep || a instanceof Cow || a instanceof Rabbit || a instanceof Goat || a instanceof Pig
+                || a instanceof Chicken || a instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)
             graze(l,a,l.getGameTime());
+    }
+
+    static boolean fruitEater(Animal animal) {
+        return animal instanceof Fox || animal.getType().is(FRUIT_EATERS);
     }
 
     static void graze(ServerLevel l,Animal animal,long now) {
@@ -261,16 +280,17 @@ final class Wildlife {
         if (data.contains("tv_seed")) {
             BlockPos at=animal.blockPosition().below();
             if (Patch.loaded(l,at)==null || !TerraVita.allowed(l,at,GRAZE) ||
-                    Soils.amend(l,at,0,.026f,.065f).isEmpty()) return;
+                    Soils.amend(l,at,0,Rule.ANIMAL_FOOD.f(),Rule.ANIMAL_HUMUS.f()).isEmpty()) return;
             var s=Species.valueOf(data.getString("tv_seed"));
             if (s.available()) Dispersal.offer(l,at,s,at.asLong(),1,true);
-            data.remove("tv_seed"); data.putLong("tv_meal",now+1400);
+            data.remove("tv_seed"); data.putLong("tv_meal",now+Rule.ANIMAL_REST.i());
+            Callbacks.emit(l,at,FERTILIZED,s,1);
             return;
         }
         List<BlockPos> food=new ArrayList<>();
         Habitat.visit(l,animal.blockPosition(),3,(q,p)->{
             if ((p.species().tree()?p.blooming() && p.species().traits().vector()==Species.Vector.ANIMAL:p.herbStage()>=1)
-                    && (!(animal instanceof Fox) || p.species().traits().vector()==Species.Vector.ANIMAL)
+                    && (!fruitEater(animal) || p.species().traits().vector()==Species.Vector.ANIMAL)
                     && Flora.owned(l,q,q) && TerraVita.allowed(l,q,GRAZE)) food.add(q);
         });
         if (food.isEmpty()) return;
@@ -282,7 +302,8 @@ final class Wildlife {
             h.grazed=now+Flora.DAY;
         } else if (!Flora.retire(l,root,p)) return;
         data.putString("tv_seed",p.species().name());
-        data.putLong("tv_meal",now+800);
+        data.putLong("tv_meal",now+Rule.ANIMAL_DELAY.i());
         animal.heal(1);
+        Callbacks.emit(l,root,GRAZED,p.species(),1);
     }
 }

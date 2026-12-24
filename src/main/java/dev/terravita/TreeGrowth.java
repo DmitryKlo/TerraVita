@@ -1,6 +1,9 @@
 package dev.terravita;
 
+import static dev.terravita.api.EcologyEvent.Kind.*;
 import java.util.*;
+import dev.terravita.api.GrowthEvent;
+import dev.terravita.api.PlantingEvent;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LightLayer;
@@ -17,19 +20,40 @@ final class TreeGrowth {
     static final int ROOTING_TICKS=60, STEP_TICKS=40;
     static long segments,branches;
 
+    static TreeState create(Species species,long genes,boolean natural) {
+        var tree=Branching.of(species).individual(genes,natural);
+        var shape=species.profile().shape();
+        double scale=species.profile().size();
+        if (scale!=1 || !shape.equals(Species.Shape.DEFAULT)) {
+            tree.height=Math.clamp((int)Math.round(tree.height*shape.height()),4,38);
+            tree.crownWidth=Math.clamp(tree.crownWidth,shape.minCrown(),shape.maxCrown());
+            if (Branching.of(species).oak()) tree.trunkWidth=TreeSize.trunk(Branching.of(species),tree.crownWidth);
+            int minimum=tree.height+OakTrunk.extraLogs(tree.height,tree.trunkWidth)+2;
+            tree.blockLimit=Math.max(minimum+8,(int)Math.round(tree.blockLimit*scale));
+            tree.capacity=Math.clamp((int)Math.round(tree.capacity*scale),minimum,tree.blockLimit-8);
+        }
+        return tree;
+    }
+
     static boolean register(ServerLevel l,BlockPos root,Species s) {
+        return register(l,root,s,false);
+    }
+    static boolean register(ServerLevel l,BlockPos root,Species s,boolean plantingApproved) {
         var chunk=Patch.loaded(l,root);
-        if (chunk==null || !s.available() || !l.getBlockState(root).is(ForestBlocks.SAPLINGS.get(s).get())) return false;
+        if (chunk==null || !s.accepts(l,root.below()) || !l.getBlockState(root).is(s.sapling())) return false;
         var current=Patch.existing(chunk);
         if (current!=null && current.plants.containsKey(root)) return Flora.owned(l,root,root);
         if (!TerraVita.allowed(l,root,GROW) || !TerraVita.allowed(l,root.below(),GROW)) return false;
+        if (!plantingApproved && Callbacks.post(new PlantingEvent(l,root.below(),root,s.key,
+                PlantingEvent.Cause.SAPLING)).isCanceled()) return false;
         long now=l.getGameTime();
-        var tree=Branching.of(s).individual(genes(l,root,now),false);
-        tree.nextGrowth=now+ROOTING_TICKS;
+        var tree=create(s,genes(l,root,now),false);
+        tree.nextGrowth=now+Rule.ROOT_TIME.i();
         var data=Patch.edit(chunk);
         data.owners.put(root.immutable(),root.asLong());
         data.plants.put(root.immutable(),new Patch.Plant(s,now,now,0,0,now+Flora.DAY,List.of(root.immutable()),tree));
         TestMode.change(l,root,0,s);
+        Callbacks.emit(l,root,PLANTED,s,1);
         return true;
     }
 
@@ -97,39 +121,43 @@ final class TreeGrowth {
         var at=t.soil(root);
         var site=Soils.habitat(l,at).orElse(null);
         boolean winter=season==Waters.Season.WINTER;
-        boolean wetland=s==Species.MANGROVE || s==Species.CYPRESS;
+        boolean wetland=s.form==Species.Form.MANGROVE || s.form==Species.Form.CYPRESS;
         boolean stressed=site==null;
         double vigor=.55;
         if (site!=null) {
             var soil=site.soil();
             boolean ill=Woodland.illness(l,root,plant,site,now);
-            boolean dry=soil.moisture()<s.water*(t.natural?.49:.64);
+            boolean dry=soil.moisture()<s.water()*(t.natural?.49:.64);
             boolean cold=site.temperature()<s.traits().low()-8;
             stressed=ill || (soil.flooded() && !wetland) || soil.pH()<s.traits().phMin()-.6 ||
                     soil.pH()>s.traits().phMax()+.5 || (!winter && (dry || cold ||
-                    site.temperature()>s.traits().high()+8 || soil.nutrients()<s.food*.42 ||
-                    (t.seedling && site.light()<s.light-3)));
-            double water=Math.min(1.1,soil.moisture()/s.water);
-            double food=Math.min(1.1,soil.nutrients()/s.food);
+                    site.temperature()>s.traits().high()+8 || soil.nutrients()<s.food()*.42 ||
+                    (t.seedling && site.light()<s.light()-3)));
+            double water=Math.min(1.1,soil.moisture()/s.water());
+            double food=Math.min(1.1,soil.nutrients()/s.food());
             double exposure=1-.34*site.canopy()-.17*site.density();
             double genetics=.86+((t.genes>>>11)&255)*.28/255.;
             vigor=Math.max(.16,water*food*exposure*genetics*(1-.56*Math.pow(plant.ageFraction(),3)));
         }
         long stress=Math.max(0,plant.stress()+(stressed?elapsed:-elapsed));
-        if (stress>=(t.seedling?5:12)*Flora.DAY) {
+        if (stress>=(t.seedling?Rule.SEEDLING_STRESS.i():Rule.TREE_STRESS.i())*Flora.DAY) {
             Flora.die(l,root,plant);
             return;
         }
         var wood=plant.blocks();
+        int previousLeaves=t.liveLeaves();
+        boolean wasSeedling=t.seedling;
         if (!stressed && !winter && (s.evergreen() || !Canopy.falling(clock)) && t.growing(wood.size())) {
             var strategy=Branching.of(s);
             double seasonFactor=season==Waters.Season.AUTUMN?.42:season==Waters.Season.SPRING?1.22:1;
-            t.energy=(float)Math.min(2,t.energy+strategy.rate*vigor*seasonFactor*elapsed/Flora.DAY);
+            var event=Callbacks.post(new GrowthEvent(l,root,s.key));
+            double rate=event.isCanceled()?0:Rule.GROWTH.d()*s.profile().growth()*event.multiplier();
+            t.energy=(float)Math.min(2,t.energy+strategy.rate*vigor*seasonFactor*elapsed/Flora.DAY*rate);
             // Even at maximum acceleration each new shoot gets time to show.
             // Unloading a chunk never queues a burst of catch-up steps.
-            if (t.energy>=1 && now>=t.nextGrowth) {
+            if (rate>0 && t.energy>=1 && now>=t.nextGrowth) {
                 t.energy-=1;
-                if (!t.natural) t.nextGrowth=now+STEP_TICKS;
+                if (!t.natural) t.nextGrowth=now+Rule.STEP_TIME.i();
                 wood=extend(l,root,plant,vigor);
             }
         }
@@ -148,12 +176,14 @@ final class TreeGrowth {
                 float demand=(.001f+Math.min(1,t.liveLeaves()/65f)*.002f)*(1+site.density());
                 var soil=site.soil();
                 Soils.amend(l,at,soil.flooded()?0:-Math.min(soil.moisture(),demand*1.6f),
-                        s==Species.ALDER?.006f:-Math.min(soil.nutrients(),demand),s.evergreen()?.002f:.0005f);
+                        s.form==Species.Form.ALDER?.006f:-Math.min(soil.nutrients(),demand),s.evergreen()?.002f:.0005f);
                 SiteModel.change(l,at,s.evergreen()?-.007f:0,.012f,false);
             }
             next=now+Flora.DAY;
         }
         Patch.edit(Patch.loaded(l,root)).plants.put(root,new Patch.Plant(s,plant.born(),now,0,stress,next,wood,t));
+        if (wasSeedling!=t.seedling || wood.size()>plant.blocks().size() || t.liveLeaves()>previousLeaves)
+            Callbacks.emit(l,root,GREW,s,1);
     }
 
     /** Spend one growth unit. A blocked bud tries another direction, never replaces
@@ -232,7 +262,7 @@ final class TreeGrowth {
         int length=tip.remaining()-1;
         if (tip.order()==0 && choice.getAxis().isHorizontal() && at.getY()-root.getY()<t.height-1) length++;
         Branching.bud(t,at,heading,tip.order(),length);
-        strategy.branch(t,tip,at,at.getY()-root.getY(),vigor,r);
+        strategy.branch(t,tip,at,at.getY()-root.getY(),vigor*s.profile().shape().branching(),r);
         return added(l,root,plant,at,tip.order()>0,choice);
     }
 

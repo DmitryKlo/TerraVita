@@ -1,6 +1,7 @@
 package dev.terravita;
 
 import java.util.*;
+import dev.terravita.api.TerraVitaApi.Release;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
@@ -87,6 +88,18 @@ final class SeedJournal extends SavedData {
     Balance balance(ServerLevel level,Patch.Seeds lot) {
         Key key=new Key(lot);
         return count(level,key,records.get(key));
+    }
+
+    List<Release> history(ServerLevel level,BlockPos origin) {
+        var result=new ArrayList<Release>();
+        for (var row:records.reversed().entrySet()) {
+            Key k=row.getKey();
+            if (k.origin!=origin.asLong()) continue;
+            Balance b=count(level,k,row.getValue());
+            result.add(new Release(k.species.key,k.born,b.issued,b.water,b.waiting,
+                    b.bank,b.grown,b.dead,b.mismatch));
+        }
+        return List.copyOf(result);
     }
 
     String describe(ServerLevel level,BlockPos origin) {

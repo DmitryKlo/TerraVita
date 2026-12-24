@@ -1,6 +1,7 @@
 package dev.terravita;
 
 import java.util.*;
+import dev.terravita.api.TerraVitaApi;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -40,11 +41,25 @@ final class BeeCheck {
         flowers(l,home,8);
         check(Wildlife.nest(l,home,Direction.NORTH,home.south(3),home,List.of()),"founder nest");
         check(BeePopulation.flying(l,home).size()==2,"real bees");
+        var colony=Habitat.read(l,home).hives.get(home);
+        boolean paused=TerraVita.paused;
+        try {
+            TerraVita.paused=true;
+            check(!TerraVitaApi.feedColony(l,home,1),"no feeding during pause");
+            TerraVita.paused=false;
+            check(TerraVitaApi.feedColony(l,home,1),"managed nest can be fed");
+            check(TerraVitaApi.colonyAt(l,home).orElseThrow().stores()==colony.stores()+1,"new stores");
+            check(TerraVitaApi.bees(l,home).orElseThrow().managedNests()>=1,"external census");
+        } finally {
+            TerraVita.paused=paused;
+            Habitat.edit(l,home).hives.put(home,colony);
+        }
         check(BeePopulation.entrance(l,home.north()) && !BeePopulation.entrance(l,home.south()),"protect hive entrance");
         var worker=BeePopulation.flying(l,home).getFirst();
         worker.setHivePos(null);
         BeePopulation.checkHome(l,worker);
         check(home.equals(worker.getHivePos()) && BeePopulation.flying(l,home).size()==2,"return after path loss");
+        check(Wildlife.diet().equals(BeeDiet.ACTIVE),"default diet matches simulation");
         check(!BeeDiet.ACTIVE.brood(80,2,17,1,.5f,false) && !BeeDiet.ACTIVE.brood(33,2,24,1,.5f,false)
                 && BeeDiet.ACTIVE.brood(34,2,18,1,.5f,false),"diet and reserve thresholds");
         check(!BeeDiet.ACTIVE.brood(132,0,24,1,.5f,false),"no spontaneous brood in an empty hive");

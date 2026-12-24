@@ -1,0 +1,17 @@
+{
+  "$schema": "./terravita.schema.json",
+  "format": 1,
+  "settings": {
+    "trees.growthRate": 1.25,
+    "trees.stepTicks": 35,
+    "bees.flowersPerBee": 8,
+    "bees.localLimit": 5,
+    "rivers.erosion": false
+  },
+  "species": {
+    "terravita:oak": {
+      "size": 1.1,
+      "seedChance": 0.8
+    }
+  }
+}

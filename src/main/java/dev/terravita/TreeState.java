@@ -159,7 +159,7 @@ final class TreeState {
         t.keepExisting(logs);
         // Older generated crowns may have filled an entire bounding box.
         // Recheck only our own oaks, never reshape adopted worldgen foliage.
-        t.checkContour=species==Species.DARK_OAK && !t.natural && !t.seedling;
+        t.checkContour=species.form==Species.Form.DARK_OAK && !t.natural && !t.seedling;
         return t;
     }
 }

@@ -91,8 +91,8 @@ final class ForestSurvey {
                             Math.abs(at.getX()-root.getX())>11 || Math.abs(at.getZ()-root.getZ())>11 ||
                             Patch.loaded(l,at)==null) continue;
                     var state=l.getBlockState(at);
-                    var species=crown(state);
-                    if (species==null || !stems.get(stem).contains(species) || !free(l,at)) continue;
+                    var species=crown(stem,state);
+                    if (species==null || !free(l,at)) continue;
                     // A shorter vanilla distance means this leaf is closer to another tree.
                     if (state.hasProperty(LeavesBlock.DISTANCE) && state.getValue(LeavesBlock.DISTANCE)<depth) continue;
                     leaves.add(at);

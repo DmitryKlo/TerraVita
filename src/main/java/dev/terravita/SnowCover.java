@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.ServerLevelData;
 final class SnowCover {
     private static final Long2ObjectOpenHashMap<Pass> passes=new Long2ObjectOpenHashMap<>();
     private static final ArrayDeque<Pass> pending=new ArrayDeque<>();
-    private static final int MAX_EDITS=384, MAX_COLUMNS=3072, MAX_CELLS=65536;
+    private static final int MAX_COLUMNS=3072, MAX_CELLS=65536;
     private static final long TIME_NS=3_000_000;
     private static long rebuild;
     private static boolean initialized,winter,started;
@@ -143,7 +143,7 @@ final class SnowCover {
                         && !SnowCalendar.natural(level,level.getBiome(at),at)
                         && SeasonalSnow.sample(level,chunk,patch,x,z,true,false,1)) changes++;
             }
-            if (++work>=MAX_COLUMNS || changes>=MAX_EDITS ||
+            if (++work>=MAX_COLUMNS || changes>=Rule.SNOW.i() ||
                     ((work&31)==0 && System.nanoTime()>=deadline)) return false;
         }
         return true;
@@ -172,7 +172,7 @@ final class SnowCover {
                     if (!SnowCalendar.natural(level,level.getBiome(at),at) && SeasonalSnow.melt(level,patch,at,ice))
                         changes++;
                 }
-                if (++work>=MAX_CELLS || changes>=MAX_EDITS ||
+                if (++work>=MAX_CELLS || changes>=Rule.SNOW.i() ||
                         ((work&127)==0 && System.nanoTime()>=deadline)) return false;
             } while ((pass.cursor&4095)!=0);
         }

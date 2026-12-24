@@ -1,17 +1,25 @@
-# TerraVita 0.2.2 Beta
+# TerraVita
 
 **English** · [Русский](README.ru.md)
 
 TerraVita simulates forest ecosystems in **Minecraft Java 1.21.1**. Plant a willow on a riverbank and you may find its seedlings downstream. As the tree grows, its canopy shades the ground. Each autumn, fallen leaves return nutrients to the soil.
 
-[**Download the mod**](https://github.com/DmitryKlo/TerraVita/releases/download/v0.2.2/terravita-0.2.2.jar) · [Release notes and checksums](https://github.com/DmitryKlo/TerraVita/releases/tag/v0.2.2) · [Soil API](#soil-api)
+[**Download 0.2.2 Beta**](https://github.com/DmitryKlo/TerraVita/releases/download/v0.2.2/terravita-0.2.2.jar) · [Release notes and checksums](https://github.com/DmitryKlo/TerraVita/releases/tag/v0.2.2) · [Soil API](#soil-api)
+
+## Extend TerraVita 0.3.0
+
+The `main` branch adds [server profiles, datapacks and a Java API](EXTENSIONS.md). Build this version with `./gradlew build addonKit` and install `build/libs/terravita-0.3.0.jar`. The published 0.2.2 Beta linked above predates these features.
+
+- Change [70 settings](CONFIG.md) in the running world. For example, `/terravita config set bees.flowersPerBee 8` changes the food requirement. Use `/terravita config unset bees.flowersPerBee` to clear the override.
+- Create trees, herbs, soils and biome profiles with the [River Garden datapack](examples/river-garden) and [JSON Schema](examples/terravita.schema.json). Functions can send readings directly to a scoreboard.
+- Build an add-on using the [Orchard Care example](examples/orchard-care) and the [public API](src/main/java/dev/terravita/api). The SDK ZIP in `build/distributions/` includes a local Maven repository, sources and offline Javadoc.
 
 ## Installation
 
 You need **Java 21**, **NeoForge 21.1.248+** for Minecraft 1.21.1 and **[Dynamic Waters 15](https://modrinth.com/mod/dynamic-waters-realistic-flowing-rivers/version/15.0.0-neoforge%2B1.21.1)**.
 
 1. **Back up your world.** TerraVita runs in the Overworld of every save, including existing worlds.
-2. Put `terravita-0.2.2.jar` and Dynamic Waters in your `mods` folder. Keep only one version of TerraVita installed. The separate `-api.jar` is for developers.
+2. Put `terravita-0.2.2.jar` from the beta or `terravita-0.3.0.jar` from a source build alongside Dynamic Waters in your `mods` folder. Keep only one version of TerraVita installed. The separate `-api.jar` is for developers.
 3. For multiplayer, install the same versions on the server and every client. The server runs the simulation.
 
 | Optional mods tested with this beta | What they add |
@@ -70,7 +78,7 @@ These commands require permission level 2. Replace `X Y Z` with block coordinate
 
 TerraVita gradually identifies natural trees in loaded chunks. It checks nearby buildings and player-placed blocks, but it can miss older structures. Use `/terravita protect X Y Z true` for each chunk you want to preserve. Returning to normal speed keeps any changes already made. Restore a backup to undo them.
 
-This beta suspends automatic changes when it detects FTB Chunks, Open Parties and Claims, Flan, Cadmus or Yet Another Claim Mod. Operators can check for `claimsLock=true` in `/terravita status`.
+The 0.2.2 beta suspends automatic changes when it detects FTB Chunks, Open Parties and Claims, Flan, Cadmus or Yet Another Claim Mod. Operators can check for `claimsLock=true` in `/terravita status`. Version 0.3.0 lets compatibility mods register [protection adapters](EXTENSIONS.md#integrations).
 
 </details>
 
@@ -78,7 +86,7 @@ This beta suspends automatic changes when it detects FTB Chunks, Open Parties an
 
 Farming mods can read moisture, nutrients, organic matter, pH and soil quality through [`SoilApi.sample`](src/main/java/dev/terravita/api/SoilApi.java). Use `SoilApi.habitat` for local temperature, light, groundwater depth and vegetation, or `SoilApi.amend` to change soil reserves.
 
-Add [`terravita-0.2.2-api.jar`](https://github.com/DmitryKlo/TerraVita/releases/download/v0.2.2/terravita-0.2.2-api.jar) as a `compileOnly` dependency. The full mod provides these classes at runtime. Call the API on the server thread with the position of the soil block. An empty result means the sample is unavailable.
+For 0.3.0 use `build/libs/terravita-0.3.0-api.jar`. For the beta, add [`terravita-0.2.2-api.jar`](https://github.com/DmitryKlo/TerraVita/releases/download/v0.2.2/terravita-0.2.2-api.jar) as a `compileOnly` dependency. The full mod provides these classes at runtime. Call the API on the server thread with the position of the soil block. An empty result means the sample is unavailable.
 
 ## Build from source
 
@@ -88,6 +96,6 @@ Run the Gradle wrapper with JDK 21. On Windows, use `gradlew.bat`.
 ./gradlew build
 ```
 
-The game and API JARs appear in `build/libs/`. To build the separate test helpers in `build/verification/`, run `./gradlew checksJar consumerJar meterJar launchJar`.
+The game, API, sources and Javadoc JARs appear in `build/libs/`. Run `./gradlew addonKit` to package the standalone SDK. The sample mod and datapack are in `build/examples/`. To build the separate test helpers in `build/verification/`, run `./gradlew checksJar consumerJar meterJar launchJar`.
 
 **Further reading in Russian** · [Soil API examples](SOIL_API.md) · [Bee population experiments](BEES.md) · [Beta test results](VERIFICATION.md)
